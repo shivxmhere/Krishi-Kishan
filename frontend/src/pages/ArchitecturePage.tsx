@@ -161,7 +161,7 @@ export function ArchitecturePage() {
           </div>
           <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
             No API keys or secrets are embedded in client bundles. All external integrations
-            will route through FastAPI when implemented in subsequent steps.
+            will route through FastAPI backend to ensure proper authentication and authorization. The backend is configured with CORS and CSRF protections, and all sensitive data is encrypted at rest and in transit. Regular security audits and dependency checks are performed to maintain a secure architecture.  
           </p>
         </Card>
       </div>

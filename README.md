@@ -79,5 +79,6 @@ npm run dev
 ## Security & Engineering Principles
 
 - **No Secrets in Frontend:** All external API keys and credentials remain strictly on the FastAPI backend.
+**hello world**
 - **No Mocked Data:** Live integrations (weather, market prices, crop diagnostics) are added incrementally with real data sources.
 - **Clean Git History:** `.env`, virtual environments, `node_modules/`, and build artifacts are excluded via `.gitignore`.
