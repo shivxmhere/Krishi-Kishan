@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
 import { ArchitecturePage } from '@/pages/ArchitecturePage';
+import { CropDoctorPage } from '@/pages/CropDoctorPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { ModulePlaceholderPage } from '@/pages/ModulePlaceholderPage';
 import type { RouteId } from '@/types/navigation';
@@ -12,9 +13,10 @@ export function App() {
     switch (activeRoute) {
       case 'dashboard':
         return <DashboardPage onNavigate={setActiveRoute} />;
+      case 'crop-doctor':
+        return <CropDoctorPage onNavigate={setActiveRoute} />;
       case 'architecture':
         return <ArchitecturePage />;
-      case 'crop-doctor':
       case 'krishi-ai':
       case 'weather':
       case 'market':
