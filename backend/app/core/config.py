@@ -8,7 +8,7 @@ from pydantic import field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
-_IS_VERCEL = bool(os.environ.get("VERCEL"))
+_IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
 
 
 class Settings(BaseSettings):
@@ -66,6 +66,13 @@ class Settings(BaseSettings):
         case_sensitive=True,
         extra="ignore",
     )
+
+    @field_validator("DATABASE_URL", mode="after")
+    @classmethod
+    def ensure_writable_db_on_vercel(cls, value: str) -> str:
+        if _IS_VERCEL and value.startswith("sqlite:///./"):
+            return "sqlite:////tmp/krishi_kishan.db"
+        return value
 
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod

@@ -30,14 +30,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-if settings.BACKEND_CORS_ORIGINS:
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=settings.BACKEND_CORS_ORIGINS,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+# Ensure tables exist even on serverless runtimes that skip ASGI lifespan
+init_db()
 
 
 @app.middleware("http")
@@ -68,7 +62,32 @@ async def csrf_origin_guard(request: Request, call_next):
 
     return await call_next(request)
 
+
+if settings.BACKEND_CORS_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.BACKEND_CORS_ORIGINS,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a structured JSON error so CORS headers are preserved."""
+    headers = {}
+    origin = request.headers.get("origin")
+    if origin and origin in settings.BACKEND_CORS_ORIGINS:
+        headers["Access-Control-Allow-Origin"] = origin
+        headers["Access-Control-Allow-Credentials"] = "true"
+    return JSONResponse(
+        status_code=500,
+        content={"detail": f"Server error ({type(exc).__name__}). Please retry."},
+        headers=headers,
+    )
 
 
 @app.get("/health", tags=["Health"], summary="Root health check")
