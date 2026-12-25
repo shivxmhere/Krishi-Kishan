@@ -462,6 +462,32 @@ export const en = {
   'calc.err.positiveRate': 'Please enter a valid positive rate.',
   'calc.err.nonNegativeProd': 'Total production and selling price must be 0 or higher.',
   'calc.disclaimer': 'These figures are planning estimates based on your inputs, not guaranteed farm yields or financial returns.',
+
+  // Bavanya AI Companion
+  'bavanya.name': 'Bavanya',
+  'bavanya.role': 'Personal AI Farming Companion',
+  'bavanya.statusAvailable': 'Available',
+  'bavanya.toggleLabel': 'Use Bavanya as my helper',
+  'bavanya.toggleDesc': 'Show Bavanya’s floating farming companion avatar across the app.',
+  'bavanya.on': 'ON',
+  'bavanya.off': 'OFF',
+  'bavanya.openLabel': 'Open Bavanya farming companion',
+  'bavanya.closeLabel': 'Close Bavanya panel',
+  'bavanya.dismissGreeting': 'Dismiss greeting',
+  'bavanya.greetingNamed': 'Hello {name}! Welcome to Krishi-Kishan. How are you today? How can I help you with your farming?',
+  'bavanya.greetingGeneric': 'Hello! Welcome to Krishi-Kishan. How are you today? How can I help you with your farming?',
+  'bavanya.panelIntro': 'Ask me about your crops, soil, fertilizers, Crop Calculator numbers, or how to use Weather and Market tools.',
+  'bavanya.suggestedLabel': 'Ask Bavanya:',
+  'bavanya.prompt.yellowLeaves': 'Why are my crop leaves turning yellow?',
+  'bavanya.prompt.fertilizer': 'How much fertilizer does my field need?',
+  'bavanya.prompt.wheatPrep': 'What should I do before planting wheat?',
+  'bavanya.prompt.mandi': "Help me understand today's mandi prices.",
+  'bavanya.prompt.profit': 'How can I calculate my farming profit?',
+  'bavanya.inputPlaceholder': 'Ask Bavanya a farming question...',
+  'bavanya.thinking': 'Bavanya is preparing a helpful answer...',
+  'bavanya.clearChat': 'Clear',
+  'bavanya.send': 'Send',
+  'bavanya.unavailableTitle': 'Bavanya could not reach the AI service',
 } as const;
 
 export type TranslationKey = keyof typeof en;

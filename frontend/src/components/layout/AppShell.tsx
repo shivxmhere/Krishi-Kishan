@@ -17,9 +17,11 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { BavanyaWidget } from '@/components/bavanya/BavanyaWidget';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { FarmerAvatar } from '@/components/ui/FarmerAvatar';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBavanya } from '@/contexts/BavanyaContext';
 import {
   INITIAL_DEMO_NOTIFICATIONS,
   type NotificationDemoItem,
@@ -73,6 +75,7 @@ const ROUTE_HEADER_KEYS: Record<
 
 export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
   const { farmer, logout } = useAuth();
+  const { bavanyaEnabled, setBavanyaEnabled } = useBavanya();
   const { language, setLanguage, isSyncingLanguage, t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showIntroFlight, setShowIntroFlight] = useState(() => {
@@ -211,6 +214,26 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
         </nav>
 
         <div className="p-3.5 border-t border-border-subtle space-y-1.5">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={bavanyaEnabled}
+            onClick={() => setBavanyaEnabled(!bavanyaEnabled)}
+            className="w-full flex items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-ink-secondary hover:bg-surface-muted hover:text-ink-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-agri-500"
+          >
+            <span className="truncate text-left">{t('bavanya.toggleLabel')}</span>
+            <span
+              className={cn(
+                'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold',
+                bavanyaEnabled
+                  ? 'bg-forest-800 text-white'
+                  : 'bg-stone-200 text-ink-secondary'
+              )}
+            >
+              {bavanyaEnabled ? t('bavanya.on') : t('bavanya.off')}
+            </span>
+          </button>
+
           {farmer && (
             <button
               type="button"
@@ -577,6 +600,8 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
           </div>
         </nav>
       </div>
+
+      <BavanyaWidget activeRoute={activeRoute} />
     </div>
   );
 }

@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { FarmerAvatar } from '@/components/ui/FarmerAvatar';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBavanya } from '@/contexts/BavanyaContext';
 import { validateCropImage } from '@/data/cropDoctorDemoData';
 import { useLanguage } from '@/i18n/LanguageContext';
 import {
@@ -49,6 +50,7 @@ export function ProfileAndFarmsPage({
   onNavigate,
 }: ProfileAndFarmsPageProps) {
   const { farmer, setFarmerProfile } = useAuth();
+  const { bavanyaEnabled, setBavanyaEnabled } = useBavanya();
   const {
     language,
     setLanguage,
@@ -667,6 +669,38 @@ export function ProfileAndFarmsPage({
                 </p>
               )}
             </div>
+          </div>
+
+          {/* Bavanya Helper ON/OFF Toggle */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface-muted/40 px-4 py-3">
+            <div className="space-y-0.5">
+              <p className="text-sm font-medium text-ink-primary">
+                {t('bavanya.toggleLabel')}
+              </p>
+              <p className="text-xs text-ink-muted">
+                {t('bavanya.toggleDesc')}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={bavanyaEnabled}
+              aria-label={t('bavanya.toggleLabel')}
+              onClick={() => setBavanyaEnabled(!bavanyaEnabled)}
+              className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                bavanyaEnabled
+                  ? 'bg-forest-800 text-white'
+                  : 'bg-stone-200 text-ink-secondary hover:bg-stone-300'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 rounded-full ${
+                  bavanyaEnabled ? 'bg-lime-300' : 'bg-stone-500'
+                }`}
+              />
+              <span>{bavanyaEnabled ? t('bavanya.on') : t('bavanya.off')}</span>
+            </button>
           </div>
         </Card>
 

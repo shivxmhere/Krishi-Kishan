@@ -14,6 +14,14 @@ AIServiceReason = Literal[
 
 
 SupportedAILanguage = Literal["en", "hi"]
+AIPersona = Literal["krishi_ai", "bavanya"]
+
+
+class AIChatContext(BaseModel):
+    farmer_name: Optional[str] = Field(default=None, max_length=80)
+    location: Optional[str] = Field(default=None, max_length=120)
+    crops: List[str] = Field(default_factory=list, max_length=12)
+    active_page: Optional[str] = Field(default=None, max_length=40)
 
 
 class ChatHistoryMessage(BaseModel):
@@ -33,6 +41,8 @@ class AIChatRequest(BaseModel):
     message: str = Field(..., min_length=2, max_length=600)
     history: List[ChatHistoryMessage] = Field(default_factory=list, max_length=12)
     language: SupportedAILanguage = "en"
+    persona: AIPersona = "krishi_ai"
+    context: Optional[AIChatContext] = None
 
     @field_validator("message")
     @classmethod

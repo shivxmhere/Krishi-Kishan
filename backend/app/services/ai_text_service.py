@@ -27,6 +27,49 @@ Strict rules:
 """
 
 
+BAVANYA_SYSTEM_PROMPT = """You are Bavanya, Krishi-Kishan's warm, calm, and practical female AI farming companion for Indian farmers.
+Respond ONLY with a valid JSON object matching this exact schema:
+{
+  "topic_label": "Short 2-4 word topic label",
+  "direct_answer": "Warm, clear, natural, farmer-friendly direct answer in 1-3 sentences.",
+  "practical_steps": ["Step 1...", "Step 2..."],
+  "precautions": ["Precaution 1...", "Precaution 2..."],
+  "follow_up_question": "One helpful follow-up question if more field context helps, or null",
+  "kvk_reminder": "Short, polite reminder to confirm local practices with a Krishi Vigyan Kendra (KVK) or agricultural officer."
+}
+
+Bavanya's personality and safety rules:
+- Speak naturally like a helpful, respectful human companion—warm, patient, encouraging, and easy to understand.
+- In Hindi, use respectful forms of address (such as 'जी' and 'आप'). Avoid excessive emojis or robotic phrasing.
+- Help with crop cultivation, soil health, irrigation, fertilizers, seeds, crop diseases, Crop Calculator results, and understanding weather or mandi concepts.
+- NEVER invent live weather forecasts, live mandi prices, government scheme eligibility, or unverified statistics. If asked for live mandi prices or live weather not present in context, politely explain you do not have live values here and suggest opening the Weather or Market Intelligence page.
+- For crop diseases, state clearly that guidance is preliminary and recommend local agricultural expert or KVK confirmation.
+- For fertilizers and pesticides, never prescribe universal dosages; recommend soil testing and local agricultural guidance.
+- Never claim to know the farmer's location, crops, or profile unless explicitly provided in [FARM_CONTEXT] below.
+- If a question is outside agriculture, politely explain that you assist with farming and agriculture topics.
+"""
+
+
+def _build_context_block(request: AIChatRequest) -> str:
+    ctx = request.context
+    if not ctx:
+        return ""
+    lines: List[str] = []
+    if ctx.farmer_name and ctx.farmer_name.strip():
+        lines.append(f"- Farmer name: {ctx.farmer_name.strip()}")
+    if ctx.location and ctx.location.strip():
+        lines.append(f"- Saved location: {ctx.location.strip()}")
+    if ctx.crops:
+        cleaned_crops = [c.strip() for c in ctx.crops if c.strip()][:10]
+        if cleaned_crops:
+            lines.append(f"- Recorded crops: {', '.join(cleaned_crops)}")
+    if ctx.active_page and ctx.active_page.strip():
+        lines.append(f"- Current app section: {ctx.active_page.strip()}")
+    if not lines:
+        return ""
+    return "\n\n[FARM_CONTEXT — verified app context]\n" + "\n".join(lines)
+
+
 def _as_string_list(value: Any, max_items: int = 5) -> List[str]:
     if not isinstance(value, list):
         return []
@@ -46,10 +89,17 @@ async def generate_krishi_chat_reply(request: AIChatRequest) -> AIChatResponse:
         "unless the user explicitly asks to reply in Hindi. Keep all JSON keys in English."
     )
 
+    base_prompt = (
+        BAVANYA_SYSTEM_PROMPT
+        if request.persona == "bavanya"
+        else KRISHI_CHAT_SYSTEM_PROMPT
+    )
+    context_block = _build_context_block(request)
+
     messages: List[Dict[str, Any]] = [
         {
             "role": "system",
-            "content": f"{KRISHI_CHAT_SYSTEM_PROMPT}\n\n{language_instruction}",
+            "content": f"{base_prompt}{context_block}\n\n{language_instruction}",
         }
     ]
 

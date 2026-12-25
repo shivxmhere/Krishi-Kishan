@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from '@/App';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { BavanyaProvider } from '@/contexts/BavanyaContext';
 import { LanguageProvider } from '@/i18n/LanguageContext';
 import '@/styles/index.css';
 
@@ -11,7 +12,9 @@ createRoot(document.getElementById('root')!).render(
     <ErrorBoundary>
       <AuthProvider>
         <LanguageProvider>
-          <App />
+          <BavanyaProvider>
+            <App />
+          </BavanyaProvider>
         </LanguageProvider>
       </AuthProvider>
     </ErrorBoundary>

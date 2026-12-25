@@ -7,6 +7,15 @@ export type AIServiceReason =
   | 'invalid_response'
   | 'network_error';
 
+export type AIPersona = 'krishi_ai' | 'bavanya';
+
+export interface AIChatContext {
+  farmer_name?: string;
+  location?: string;
+  crops?: string[];
+  active_page?: string;
+}
+
 export interface AIChatHistoryItem {
   role: 'user' | 'assistant';
   content: string;
@@ -114,7 +123,11 @@ export async function sendKrishiChat(
   message: string,
   history: AIChatHistoryItem[],
   language: SupportedLanguage = 'en',
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  options?: {
+    persona?: AIPersona;
+    context?: AIChatContext;
+  }
 ): Promise<AIChatResponse> {
   const response = await fetchWithTimeout(
     apiUrl('/api/v1/ai/chat'),
@@ -124,7 +137,13 @@ export async function sendKrishiChat(
         Accept: 'application/json',
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ message, history, language }),
+      body: JSON.stringify({
+        message,
+        history,
+        language,
+        persona: options?.persona ?? 'krishi_ai',
+        context: options?.context,
+      }),
     },
     signal
   );
