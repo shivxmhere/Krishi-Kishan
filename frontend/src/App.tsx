@@ -3,9 +3,9 @@ import { AppShell } from '@/components/layout/AppShell';
 import { ArchitecturePage } from '@/pages/ArchitecturePage';
 import { CropDoctorPage } from '@/pages/CropDoctorPage';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { FarmerConnectPage } from '@/pages/FarmerConnectPage';
 import { KrishiAiPage } from '@/pages/KrishiAiPage';
 import { MarketIntelligencePage } from '@/pages/MarketIntelligencePage';
-import { ModulePlaceholderPage } from '@/pages/ModulePlaceholderPage';
 import { WeatherPage } from '@/pages/WeatherPage';
 import type { RouteId } from '@/types/navigation';
 
@@ -24,15 +24,10 @@ export function App() {
         return <WeatherPage onNavigate={setActiveRoute} />;
       case 'market':
         return <MarketIntelligencePage onNavigate={setActiveRoute} />;
+      case 'farmer-connect':
+        return <FarmerConnectPage onNavigate={setActiveRoute} />;
       case 'architecture':
         return <ArchitecturePage />;
-      case 'farmer-connect':
-        return (
-          <ModulePlaceholderPage
-            moduleId={activeRoute}
-            onNavigate={setActiveRoute}
-          />
-        );
     }
   };
 

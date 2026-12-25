@@ -42,7 +42,7 @@ export const ROUTE_META: Record<RouteId, RouteMeta> = {
   'farmer-connect': {
     id: 'farmer-connect',
     title: 'Farmer Connect',
-    subtitle: 'Local farmer community & advisories (Coming Soon)',
+    subtitle: 'Publish harvest produce and manage buyer enquiries',
   },
   architecture: {
     id: 'architecture',
