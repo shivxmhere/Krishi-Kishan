@@ -99,6 +99,7 @@ export function MarketIntelligencePage({
   const { farmer } = useAuth();
   const { language, t } = useLanguage();
   const commodityId = useId();
+  const varietyId = useId();
   const stateId = useId();
   const districtId = useId();
   const marketId = useId();
@@ -107,6 +108,7 @@ export function MarketIntelligencePage({
   const stateListId = useId();
 
   const [commodity, setCommodity] = useState('');
+  const [variety, setVariety] = useState('');
   const [stateFilter, setStateFilter] = useState(() => farmer?.state ?? '');
   const [district, setDistrict] = useState('');
   const [market, setMarket] = useState('');
@@ -134,6 +136,7 @@ export function MarketIntelligencePage({
         const data = await fetchMarketPrices(
           {
             commodity,
+            variety,
             state: stateFilter,
             district,
             market,
@@ -160,7 +163,7 @@ export function MarketIntelligencePage({
         }
       }
     },
-    [commodity, stateFilter, district, market, isoDate]
+    [commodity, variety, stateFilter, district, market, isoDate, language, t]
   );
 
   useEffect(() => {
@@ -179,6 +182,7 @@ export function MarketIntelligencePage({
 
   const handleClearFilters = () => {
     setCommodity('');
+    setVariety('');
     setStateFilter('');
     setDistrict('');
     setMarket('');
@@ -188,11 +192,22 @@ export function MarketIntelligencePage({
 
   const hasActiveFilters = Boolean(
     commodity.trim() ||
+      variety.trim() ||
       stateFilter.trim() ||
       district.trim() ||
       market.trim() ||
       isoDate.trim()
   );
+
+  const commodityOptions =
+    response?.available_commodities && response.available_commodities.length > 0
+      ? response.available_commodities
+      : COMMON_COMMODITIES;
+
+  const stateOptions =
+    response?.available_states && response.available_states.length > 0
+      ? response.available_states
+      : COMMON_STATES;
 
   const records = response?.records ?? [];
   const comparableGroup = useMemo(
@@ -223,7 +238,15 @@ export function MarketIntelligencePage({
         </Button>
 
         {response?.status === 'ok' ? (
-          <Badge tone="success">{t('market.badgeOk')}</Badge>
+          response.source_mode === 'live_api' ? (
+            <Badge tone="success">{t('market.badgeLiveApi')}</Badge>
+          ) : (
+            <Badge tone="warning">
+              {t('market.badgeLocalDataset', {
+                date: response.dataset_date ?? '—',
+              })}
+            </Badge>
+          )
         ) : (
           <Badge tone="warning">{t('market.badgeStatus')}</Badge>
         )}
@@ -251,7 +274,7 @@ export function MarketIntelligencePage({
       {/* B. Search and Filters */}
       <Card className="space-y-4">
         <form onSubmit={handleFilterSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
             <div className="space-y-1">
               <label
                 htmlFor={commodityId}
@@ -269,10 +292,27 @@ export function MarketIntelligencePage({
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary placeholder:text-ink-muted focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
               <datalist id={commodityListId}>
-                {COMMON_COMMODITIES.map((item) => (
+                {commodityOptions.map((item) => (
                   <option key={item} value={item} />
                 ))}
               </datalist>
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor={varietyId}
+                className="block text-xs font-medium text-ink-primary"
+              >
+                {t('market.variety')}
+              </label>
+              <input
+                id={varietyId}
+                type="text"
+                value={variety}
+                onChange={(e) => setVariety(e.target.value)}
+                placeholder={t('market.varietyPlaceholder')}
+                className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary placeholder:text-ink-muted focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
+              />
             </div>
 
             <div className="space-y-1">
@@ -288,11 +328,11 @@ export function MarketIntelligencePage({
                 type="text"
                 value={stateFilter}
                 onChange={(e) => setStateFilter(e.target.value)}
-                placeholder="Madhya Pradesh"
+                placeholder="Bihar"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary placeholder:text-ink-muted focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
               <datalist id={stateListId}>
-                {COMMON_STATES.map((st) => (
+                {stateOptions.map((st) => (
                   <option key={st} value={st} />
                 ))}
               </datalist>
@@ -459,6 +499,18 @@ export function MarketIntelligencePage({
       {/* Available Market Records */}
       {!isLoading && !requestError && response?.status === 'ok' && (
         <div className="space-y-6">
+          {response.source_mode === 'local_dataset' && response.dataset_date && (
+            <div
+              role="status"
+              className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs text-amber-950"
+            >
+              <Info className="h-4 w-4 mt-0.5 shrink-0 text-amber-700" />
+              <span>
+                {t('market.localFallbackNotice', { date: response.dataset_date })}
+              </span>
+            </div>
+          )}
+
           {/* C. Market Price Records */}
           <Card className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">

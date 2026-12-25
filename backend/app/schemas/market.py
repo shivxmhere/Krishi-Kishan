@@ -21,6 +21,7 @@ class MarketPriceRecord(BaseModel):
 
 class MarketPricesResponse(BaseModel):
     status: Literal["ok", "unavailable"]
+    source_mode: Literal["live_api", "local_dataset", "unavailable"] = "unavailable"
     reason: Optional[
         Literal[
             "api_key_missing",
@@ -32,6 +33,7 @@ class MarketPricesResponse(BaseModel):
     ] = None
     message: Optional[str] = None
     source_name: str = "AGMARKNET via data.gov.in"
+    dataset_date: Optional[str] = None
     dataset_url: str = (
         "https://data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi"
     )
@@ -45,4 +47,6 @@ class MarketPricesResponse(BaseModel):
     total: int = 0
     limit: int = Field(default=25, ge=1, le=100)
     offset: int = Field(default=0, ge=0)
+    available_states: List[str] = Field(default_factory=list)
+    available_commodities: List[str] = Field(default_factory=list)
     records: List[MarketPriceRecord] = Field(default_factory=list)

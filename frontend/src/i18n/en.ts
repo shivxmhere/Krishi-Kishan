@@ -331,6 +331,11 @@ export const en = {
   'market.sourceLabel': 'Source:',
   'market.retrievedAt': 'Retrieved at:',
   'market.networkError': 'Unable to reach Market Intelligence backend.',
+  'market.variety': 'Variety',
+  'market.varietyPlaceholder': 'e.g., Local, FAQ, Desi',
+  'market.badgeLiveApi': 'Live AGMARKNET API',
+  'market.badgeLocalDataset': 'Official AGMARKNET Dataset · {date}',
+  'market.localFallbackNotice': 'Live data.gov.in API is temporarily unavailable; displaying verified official AGMARKNET dataset records dated {date}.',
 
   // Weather dynamic messages
   'weather.errMinChars': 'Enter at least 2 characters (village, town, district, or city).',

@@ -14,6 +14,7 @@ export interface MarketPriceRecord {
 
 export interface MarketPricesResponse {
   status: 'ok' | 'unavailable';
+  source_mode: 'live_api' | 'local_dataset' | 'unavailable';
   reason:
     | 'api_key_missing'
     | 'upstream_timeout'
@@ -23,6 +24,7 @@ export interface MarketPricesResponse {
     | null;
   message: string | null;
   source_name: string;
+  dataset_date: string | null;
   dataset_url: string;
   official_portal_url: string;
   historical_supported: boolean;
@@ -31,11 +33,14 @@ export interface MarketPricesResponse {
   total: number;
   limit: number;
   offset: number;
+  available_states: string[];
+  available_commodities: string[];
   records: MarketPriceRecord[];
 }
 
 export interface MarketFilterParams {
   commodity?: string;
+  variety?: string;
   state?: string;
   district?: string;
   market?: string;
@@ -47,7 +52,7 @@ export interface MarketFilterParams {
 const API_BASE_URL =
   (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ??
   '';
-const REQUEST_TIMEOUT_MS = 14000;
+const REQUEST_TIMEOUT_MS = 20000;
 
 export async function fetchMarketPrices(
   filters: MarketFilterParams,
@@ -55,6 +60,7 @@ export async function fetchMarketPrices(
 ): Promise<MarketPricesResponse> {
   const params = new URLSearchParams();
   if (filters.commodity?.trim()) params.set('commodity', filters.commodity.trim());
+  if (filters.variety?.trim()) params.set('variety', filters.variety.trim());
   if (filters.state?.trim()) params.set('state', filters.state.trim());
   if (filters.district?.trim()) params.set('district', filters.district.trim());
   if (filters.market?.trim()) params.set('market', filters.market.trim());

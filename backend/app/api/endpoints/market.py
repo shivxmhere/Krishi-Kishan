@@ -17,6 +17,7 @@ router = APIRouter()
 )
 async def get_market_prices(
     commodity: Optional[str] = Query(default=None, max_length=80),
+    variety: Optional[str] = Query(default=None, max_length=80),
     state: Optional[str] = Query(default=None, max_length=80),
     district: Optional[str] = Query(default=None, max_length=80),
     market: Optional[str] = Query(default=None, max_length=80),
@@ -28,9 +29,10 @@ async def get_market_prices(
     limit: int = Query(default=25, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
 ) -> MarketPricesResponse:
-    """Retrieve daily wholesale mandi prices from data.gov.in AGMARKNET."""
+    """Retrieve daily wholesale mandi prices from AGMARKNET (live API with local dataset fallback)."""
     return await fetch_mandi_prices(
         commodity=commodity,
+        variety=variety,
         state=state,
         district=district,
         market=market,

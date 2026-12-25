@@ -333,6 +333,11 @@ export const hi: Record<TranslationKey, string> = {
   'market.sourceLabel': 'स्रोत:',
   'market.retrievedAt': 'प्राप्त समय:',
   'market.networkError': 'बाज़ार जानकारी बैकएंड से संपर्क नहीं हो सका।',
+  'market.variety': 'किस्म',
+  'market.varietyPlaceholder': 'जैसे: देसी, लोकल, FAQ',
+  'market.badgeLiveApi': 'लाइव AGMARKNET API',
+  'market.badgeLocalDataset': 'आधिकारिक AGMARKNET डेटासेट · {date}',
+  'market.localFallbackNotice': 'लाइव data.gov.in API अस्थायी रूप से अनुपलब्ध है; {date} के सत्यापित आधिकारिक AGMARKNET मंडी रिकॉर्ड दिखाए जा रहे हैं।',
 
   // Weather dynamic messages
   'weather.errMinChars': 'कम से कम 2 अक्षर दर्ज करें (गाँव, कस्बा, जिला या शहर)।',
