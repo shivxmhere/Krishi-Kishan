@@ -1,0 +1,8 @@
+# Krishi-Kishan Backend Dependencies (Python 3.13 compatible)
+fastapi>=0.115.6,<1.0.0
+uvicorn[standard]>=0.32.1,<1.0.0
+pydantic>=2.10.3,<3.0.0
+pydantic-settings>=2.7.0,<3.0.0
+sqlalchemy>=2.0.36,<3.0.0
+python-dotenv>=1.0.1,<2.0.0
+httpx>=0.28.1,<1.0.0
