@@ -296,6 +296,7 @@ export const en = {
   'market.reason.network_error': 'Unable to reach the official data.gov.in service due to a network error.',
   'market.reason.upstream_http_error': 'The official data.gov.in service returned an error. Verify DATA_GOV_IN_API_KEY or retry later.',
   'market.reason.invalid_upstream_response': 'Received an invalid JSON response from data.gov.in.',
+  'market.reason.unknown': 'The official data.gov.in AGMARKNET feed is currently unavailable. Please retry or check the official AGMARKNET portal.',
   'market.historicalNote': 'The official data.gov.in daily mandi dataset (resource 9ef84268-d588-465a-a308-a864a43d0070) provides a daily snapshot only and does not expose multi-day historical time series.',
   'market.noRecordsTitle': 'No mandi records found for these filters',
   'market.noRecordsDesc': 'Try broadening your commodity, state, district, or arrival date filter.',

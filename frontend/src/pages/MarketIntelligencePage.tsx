@@ -68,6 +68,31 @@ function isoToDdmmyyyy(isoDate: string): string {
   return `${d}/${m}/${y}`;
 }
 
+function getMarketUnavailableKey(
+  reason: MarketPricesResponse['reason']
+):
+  | 'market.reason.api_key_missing'
+  | 'market.reason.upstream_timeout'
+  | 'market.reason.network_error'
+  | 'market.reason.upstream_http_error'
+  | 'market.reason.invalid_upstream_response'
+  | 'market.reason.unknown' {
+  switch (reason) {
+    case 'api_key_missing':
+      return 'market.reason.api_key_missing';
+    case 'upstream_timeout':
+      return 'market.reason.upstream_timeout';
+    case 'network_error':
+      return 'market.reason.network_error';
+    case 'upstream_http_error':
+      return 'market.reason.upstream_http_error';
+    case 'invalid_upstream_response':
+      return 'market.reason.invalid_upstream_response';
+    default:
+      return 'market.reason.unknown';
+  }
+}
+
 export function MarketIntelligencePage({
   onNavigate,
 }: MarketIntelligencePageProps) {
@@ -389,9 +414,7 @@ export function MarketIntelligencePage({
                 {t('market.unavailableTitle')}
               </h3>
               <p className="text-sm text-amber-900 leading-relaxed">
-                {response.reason
-                  ? t(`market.reason.${response.reason}`)
-                  : response.message}
+                {t(getMarketUnavailableKey(response.reason))}
               </p>
               <p className="text-xs text-amber-800">
                 {t('market.noFabricated')}

@@ -298,6 +298,7 @@ export const hi: Record<TranslationKey, string> = {
   'market.reason.network_error': 'नेटवर्क त्रुटि के कारण आधिकारिक data.gov.in सेवा से संपर्क नहीं हो सका।',
   'market.reason.upstream_http_error': 'आधिकारिक data.gov.in सेवा से त्रुटि प्राप्त हुई। कृपया DATA_GOV_IN_API_KEY जांचें या बाद में पुनः प्रयास करें।',
   'market.reason.invalid_upstream_response': 'data.gov.in से अमान्य JSON उत्तर प्राप्त हुआ।',
+  'market.reason.unknown': 'आधिकारिक data.gov.in AGMARKNET फ़ीड अभी उपलब्ध नहीं है। कृपया पुनः प्रयास करें या आधिकारिक AGMARKNET पोर्टल देखें।',
   'market.historicalNote': 'आधिकारिक data.gov.in दैनिक मंडी डेटासेट (resource 9ef84268-d588-465a-a308-a864a43d0070) केवल आज का दैनिक भाव दिखाता है और कई दिनों का ऐतिहासिक चार्ट उपलब्ध नहीं कराता।',
   'market.noRecordsTitle': 'इन फ़िल्टर के लिए कोई मंडी रिकॉर्ड नहीं मिला',
   'market.noRecordsDesc': 'कृपया फसल, राज्य, जिला या आवक तिथि फ़िल्टर को थोड़ा व्यापक करके खोजें।',
