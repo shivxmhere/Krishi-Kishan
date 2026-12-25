@@ -1,7 +1,7 @@
 """Central configuration using Pydantic Settings."""
 
 import json
-from typing import List, Union
+from typing import List, Optional, Union
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -19,6 +19,8 @@ class Settings(BaseSettings):
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     ]
+    DATA_GOV_IN_API_KEY: Optional[str] = None
+    DATA_GOV_IN_MARKET_RESOURCE_ID: str = "9ef84268-d588-465a-a308-a864a43d0070"
 
     model_config = SettingsConfigDict(
         env_file=".env",

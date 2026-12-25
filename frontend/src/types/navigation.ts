@@ -37,7 +37,7 @@ export const ROUTE_META: Record<RouteId, RouteMeta> = {
   market: {
     id: 'market',
     title: 'Market Intelligence',
-    subtitle: 'Mandi prices & demand trends (Coming Soon)',
+    subtitle: 'Daily AGMARKNET wholesale mandi prices (₹/quintal)',
   },
   'farmer-connect': {
     id: 'farmer-connect',
