@@ -60,6 +60,9 @@ export function ProfileAndFarmsPage({
 
   // Add Crop state
   const [addingCropFarmId, setAddingCropFarmId] = useState<number | null>(null);
+  const [confirmDeleteFarmId, setConfirmDeleteFarmId] = useState<number | null>(
+    null
+  );
   const [cropName, setCropName] = useState('');
   const [cropVariety, setCropVariety] = useState('');
   const [cropStage, setCropStage] = useState('');
@@ -159,6 +162,7 @@ export function ProfileAndFarmsPage({
   };
 
   const handleDeleteFarm = async (farmId: number) => {
+    setConfirmDeleteFarmId(null);
     await deleteMyFarm(farmId);
     await loadFarms();
   };
@@ -452,12 +456,43 @@ export function ProfileAndFarmsPage({
                   <button
                     type="button"
                     aria-label={`Delete ${farm.farm_name}`}
-                    onClick={() => void handleDeleteFarm(farm.id)}
+                    onClick={() =>
+                      setConfirmDeleteFarmId(
+                        confirmDeleteFarmId === farm.id ? null : farm.id
+                      )
+                    }
                     className="p-1.5 rounded-lg text-red-700 hover:bg-red-50 cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
+
+                {confirmDeleteFarmId === farm.id && (
+                  <div className="rounded-xl border border-red-200 bg-red-50 p-3 space-y-2">
+                    <p className="text-xs font-medium text-red-900">
+                      Delete &ldquo;{farm.farm_name}&rdquo; and all its crop records?
+                    </p>
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setConfirmDeleteFarmId(null)}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        className="bg-red-700 hover:bg-red-800"
+                        onClick={() => void handleDeleteFarm(farm.id)}
+                      >
+                        Confirm Delete
+                      </Button>
+                    </div>
+                  </div>
+                )}
 
                 {/* Crops on this farm */}
                 <div className="space-y-2 border-t border-border-subtle pt-3">

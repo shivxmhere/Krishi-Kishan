@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
 import { useAuth } from '@/contexts/AuthContext';
 import { ArchitecturePage } from '@/pages/ArchitecturePage';
@@ -16,6 +16,10 @@ import type { RouteId } from '@/types/navigation';
 export function App() {
   const [activeRoute, setActiveRoute] = useState<RouteId>('dashboard');
   const { farmer, isInitializing } = useAuth();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeRoute]);
 
   const renderPage = () => {
     switch (activeRoute) {

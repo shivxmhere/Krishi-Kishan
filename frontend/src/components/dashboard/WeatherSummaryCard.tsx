@@ -84,7 +84,7 @@ export function WeatherSummaryCard({ onNavigate }: WeatherSummaryCardProps) {
           className="w-full justify-between"
           onClick={() => onNavigate('weather')}
         >
-          <span>Open Weather Module</span>
+          <span>Check Live Local Weather</span>
           <ArrowRight className="h-3.5 w-3.5" />
         </Button>
       </div>
