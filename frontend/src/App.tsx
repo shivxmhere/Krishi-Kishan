@@ -3,6 +3,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { ArchitecturePage } from '@/pages/ArchitecturePage';
 import { CropDoctorPage } from '@/pages/CropDoctorPage';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { KrishiAiPage } from '@/pages/KrishiAiPage';
 import { ModulePlaceholderPage } from '@/pages/ModulePlaceholderPage';
 import type { RouteId } from '@/types/navigation';
 
@@ -15,9 +16,10 @@ export function App() {
         return <DashboardPage onNavigate={setActiveRoute} />;
       case 'crop-doctor':
         return <CropDoctorPage onNavigate={setActiveRoute} />;
+      case 'krishi-ai':
+        return <KrishiAiPage onNavigate={setActiveRoute} />;
       case 'architecture':
         return <ArchitecturePage />;
-      case 'krishi-ai':
       case 'weather':
       case 'market':
       case 'farmer-connect':

@@ -26,8 +26,8 @@ export const ROUTE_META: Record<RouteId, RouteMeta> = {
   },
   'krishi-ai': {
     id: 'krishi-ai',
-    title: 'Ask Krishi AI',
-    subtitle: 'Multilingual farming assistant (Coming Soon)',
+    title: 'Krishi AI Assistant',
+    subtitle: 'Ask farming questions with structured local guidance (Demo Mode)',
   },
   weather: {
     id: 'weather',
