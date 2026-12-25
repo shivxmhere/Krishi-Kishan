@@ -4,9 +4,9 @@ import {
   ArrowLeft,
   Eye,
   EyeOff,
-  Sprout,
   UserPlus,
 } from 'lucide-react';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useAuth } from '@/contexts/AuthContext';
@@ -105,9 +105,7 @@ export function RegisterPage({ onNavigate }: RegisterPageProps) {
       <Card className="p-6 sm:p-7 space-y-5">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-forest-800 text-white">
-              <Sprout className="h-4 w-4" />
-            </div>
+            <BrandLogo size={40} />
             <h2 className="font-display text-xl font-bold text-ink-primary">
               {t('auth.registerHeading')}
             </h2>

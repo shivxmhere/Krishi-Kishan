@@ -10,13 +10,13 @@ import {
   LogOut,
   MapPin,
   Menu,
-  Sprout,
   Stethoscope,
   TrendingUp,
   User,
   Users,
   X,
 } from 'lucide-react';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { FarmerAvatar } from '@/components/ui/FarmerAvatar';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -145,9 +145,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-68 lg:flex-col lg:fixed lg:inset-y-0 border-r border-border-subtle bg-surface z-30">
         <div className="flex items-center gap-3 px-6 py-5 border-b border-border-subtle">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest-800 text-white shadow-sm">
-            <Sprout className="h-5 w-5" />
-          </div>
+          <BrandLogo size={44} />
           <div>
             <p className="font-display text-base font-bold text-forest-950 leading-tight">
               {t('app.name')}

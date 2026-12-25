@@ -63,9 +63,64 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-up {
-    animation: none;
+  .animate-fade-up,
+  .krishi-wing-front,
+  .krishi-wing-back,
+  .krishi-logo-shine {
+    animation: none !important;
   }
+}
+
+@keyframes krishiWingFront {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(-4.5deg) translateY(-1.5px);
+  }
+}
+
+@keyframes krishiWingBack {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(3.5deg) translateY(-1px);
+  }
+}
+
+@keyframes krishiLogoShine {
+  0% {
+    transform: translateX(-180px) rotate(24deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    transform: translateX(360px) rotate(24deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(360px) rotate(24deg);
+    opacity: 0;
+  }
+}
+
+.krishi-wing-front {
+  transform-box: fill-box;
+  transform-origin: 88% 88%;
+  animation: krishiWingFront 2s ease-in-out infinite;
+}
+
+.krishi-wing-back {
+  transform-box: fill-box;
+  transform-origin: 65% 90%;
+  animation: krishiWingBack 2s ease-in-out infinite;
+}
+
+.krishi-logo-shine {
+  animation: krishiLogoShine 2s ease-in-out infinite;
 }
 
 /* Custom subtle scrollbars */
