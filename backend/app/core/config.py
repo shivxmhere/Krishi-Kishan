@@ -1,6 +1,7 @@
 """Central configuration using Pydantic Settings."""
 
 import json
+import os
 from typing import Annotated, List, Optional, Union
 
 from pydantic import field_validator
@@ -37,6 +38,12 @@ class Settings(BaseSettings):
     GEMINI_VISION_MODEL: str = "gemini-flash-lite-latest"
     AI_REQUEST_TIMEOUT: float = 30.0
     AI_MAX_IMAGE_SIZE_MB: int = 5
+    PROFILE_PHOTO_MAX_SIZE_MB: int = 5
+    PROFILE_PHOTO_DIR: str = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+        "uploads",
+        "profile_photos",
+    )
 
     model_config = SettingsConfigDict(
         env_file=".env",

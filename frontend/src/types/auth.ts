@@ -1,11 +1,44 @@
+export type SupportedLanguage =
+  | 'en'
+  | 'hi'
+  | 'mr'
+  | 'pa'
+  | 'gu'
+  | 'ta'
+  | 'te'
+  | 'bn'
+  | 'kn';
+
+export const SUPPORTED_LANGUAGES: Array<{
+  value: SupportedLanguage;
+  label: string;
+}> = [
+  { value: 'en', label: 'English' },
+  { value: 'hi', label: 'Hindi (हिन्दी)' },
+  { value: 'mr', label: 'Marathi (मराठी)' },
+  { value: 'pa', label: 'Punjabi (ਪੰਜਾਬੀ)' },
+  { value: 'gu', label: 'Gujarati (ગુજરાતી)' },
+  { value: 'ta', label: 'Tamil (தமிழ்)' },
+  { value: 'te', label: 'Telugu (తెలుగు)' },
+  { value: 'bn', label: 'Bengali (বাংলা)' },
+  { value: 'kn', label: 'Kannada (ಕನ್ನಡ)' },
+];
+
 export interface FarmerProfile {
   id: number;
   full_name: string;
   email: string;
   phone_number: string | null;
+  profile_photo_url: string | null;
   village: string | null;
   district: string | null;
   state: string | null;
+  country: string | null;
+  postal_code: string | null;
+  preferred_language: SupportedLanguage;
+  latitude: number | null;
+  longitude: number | null;
+  location_source: 'manual' | 'detected' | null;
   created_at: string;
   updated_at: string;
 }
@@ -28,11 +61,16 @@ export interface LoginPayload {
 
 export interface FarmerProfileUpdatePayload {
   full_name?: string;
-  email?: string;
   phone_number?: string;
   village?: string;
   district?: string;
   state?: string;
+  country?: string;
+  postal_code?: string;
+  preferred_language?: SupportedLanguage;
+  latitude?: number | null;
+  longitude?: number | null;
+  location_source?: 'manual' | 'detected' | null;
 }
 
 export interface CropRecord {

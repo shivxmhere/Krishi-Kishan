@@ -2,9 +2,12 @@
 
 from datetime import datetime
 import re
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
+
+LocationSource = Literal["manual", "detected"]
+SupportedLanguage = Literal["en", "hi", "mr", "pa", "gu", "ta", "te", "bn", "kn"]
 
 EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -83,11 +86,16 @@ class FarmerLoginRequest(BaseModel):
 
 class FarmerProfileUpdate(BaseModel):
     full_name: Optional[str] = Field(default=None, min_length=2, max_length=100)
-    email: Optional[str] = Field(default=None, min_length=5, max_length=255)
     phone_number: Optional[str] = Field(default=None, max_length=30)
     village: Optional[str] = Field(default=None, max_length=100)
     district: Optional[str] = Field(default=None, max_length=100)
     state: Optional[str] = Field(default=None, max_length=100)
+    country: Optional[str] = Field(default=None, max_length=100)
+    postal_code: Optional[str] = Field(default=None, max_length=20)
+    preferred_language: Optional[SupportedLanguage] = None
+    latitude: Optional[float] = Field(default=None, ge=-90.0, le=90.0)
+    longitude: Optional[float] = Field(default=None, ge=-180.0, le=180.0)
+    location_source: Optional[LocationSource] = None
 
     @field_validator("full_name")
     @classmethod
@@ -99,17 +107,16 @@ class FarmerProfileUpdate(BaseModel):
             raise ValueError("Full name must be at least 2 characters.")
         return cleaned
 
-    @field_validator("email")
-    @classmethod
-    def clean_email(cls, v: Optional[str]) -> Optional[str]:
-        if v is None:
-            return None
-        return _normalize_email(v)
-
-    @field_validator("phone_number", "village", "district", "state")
+    @field_validator("phone_number", "village", "district", "state", "country", "postal_code")
     @classmethod
     def clean_optional(cls, v: Optional[str]) -> Optional[str]:
         return _strip_optional(v)
+
+    @model_validator(mode="after")
+    def validate_coordinate_pair(self):
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("Latitude and longitude must both be provided together.")
+        return self
 
 
 class FarmerOut(BaseModel):
@@ -117,8 +124,15 @@ class FarmerOut(BaseModel):
     full_name: str
     email: str
     phone_number: Optional[str]
+    profile_photo_url: Optional[str] = None
     village: Optional[str]
     district: Optional[str]
     state: Optional[str]
+    country: Optional[str] = None
+    postal_code: Optional[str] = None
+    preferred_language: str = "en"
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    location_source: Optional[str] = None
     created_at: datetime
     updated_at: datetime

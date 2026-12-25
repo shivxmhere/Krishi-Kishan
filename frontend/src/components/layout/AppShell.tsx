@@ -17,6 +17,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { FarmerAvatar } from '@/components/ui/FarmerAvatar';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   INITIAL_DEMO_NOTIFICATIONS,
@@ -62,17 +63,10 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
   const unreadCount = notifications.filter((n) => n.unread).length;
   const currentMeta = ROUTE_META[activeRoute];
 
-  const initials = farmer
-    ? farmer.full_name
-        .split(' ')
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((p) => p[0]?.toUpperCase() ?? '')
-        .join('')
-    : '';
   const farmerLocation = farmer
-    ? [farmer.village, farmer.district, farmer.state].filter(Boolean).join(', ') ||
-      farmer.email
+    ? [farmer.village, farmer.district, farmer.state, farmer.country]
+        .filter(Boolean)
+        .join(', ') || farmer.email
     : '';
 
   useEffect(() => {
@@ -279,9 +273,11 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                   }}
                   className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface px-2.5 py-1.5 hover:bg-surface-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-agri-500"
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-forest-800 text-xs font-bold text-white">
-                    {initials || 'F'}
-                  </span>
+                  <FarmerAvatar
+                    fullName={farmer.full_name}
+                    photoUrl={farmer.profile_photo_url}
+                    size="sm"
+                  />
                   <span className="hidden md:flex flex-col items-start text-left leading-tight">
                     <span className="text-xs font-semibold text-ink-primary">
                       {farmer.full_name}
@@ -365,9 +361,11 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                   className="absolute right-0 top-12 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-border-subtle bg-surface p-4 shadow-lg z-40"
                 >
                   <div className="flex items-center gap-3 pb-3 border-b border-border-subtle">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest-800 text-sm font-bold text-white">
-                      {initials || 'F'}
-                    </div>
+                    <FarmerAvatar
+                      fullName={farmer.full_name}
+                      photoUrl={farmer.profile_photo_url}
+                      size="md"
+                    />
                     <div className="min-w-0">
                       <p className="font-display text-sm font-bold text-ink-primary truncate">
                         {farmer.full_name}

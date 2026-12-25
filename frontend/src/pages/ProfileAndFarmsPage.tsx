@@ -1,10 +1,14 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  Camera,
   CheckCircle2,
+  Globe,
   MapPin,
+  Navigation,
   Plus,
+  RefreshCw,
   Sprout,
   Trash2,
   User,
@@ -12,16 +16,28 @@ import {
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { FarmerAvatar } from '@/components/ui/FarmerAvatar';
 import { useAuth } from '@/contexts/AuthContext';
+import { validateCropImage } from '@/data/cropDoctorDemoData';
 import {
   addCropToMyFarm,
   createMyFarm,
   deleteMyCrop,
   deleteMyFarm,
+  deleteMyProfilePhoto,
   fetchMyFarms,
   updateMyProfile,
+  uploadMyProfilePhoto,
 } from '@/services/authService';
-import type { FarmRecord } from '@/types/auth';
+import {
+  reverseResolveLocationName,
+  type GeoLocationOption,
+} from '@/services/weatherService';
+import {
+  SUPPORTED_LANGUAGES,
+  type FarmRecord,
+  type SupportedLanguage,
+} from '@/types/auth';
 import type { RouteId } from '@/types/navigation';
 
 interface ProfileAndFarmsPageProps {
@@ -32,22 +48,55 @@ export function ProfileAndFarmsPage({
   onNavigate,
 }: ProfileAndFarmsPageProps) {
   const { farmer, setFarmerProfile } = useAuth();
+  const photoInputId = useId();
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
+  // Personal info state
   const [fullName, setFullName] = useState(farmer?.full_name ?? '');
-  const [email, setEmail] = useState(farmer?.email ?? '');
   const [phone, setPhone] = useState(farmer?.phone_number ?? '');
+  const [preferredLanguage, setPreferredLanguage] = useState<SupportedLanguage>(
+    farmer?.preferred_language ?? 'en'
+  );
+
+  // Location state
   const [village, setVillage] = useState(farmer?.village ?? '');
   const [district, setDistrict] = useState(farmer?.district ?? '');
   const [stateName, setStateName] = useState(farmer?.state ?? '');
+  const [country, setCountry] = useState(farmer?.country ?? '');
+  const [postalCode, setPostalCode] = useState(farmer?.postal_code ?? '');
+  const [latitude, setLatitude] = useState<number | null>(
+    farmer?.latitude ?? null
+  );
+  const [longitude, setLongitude] = useState<number | null>(
+    farmer?.longitude ?? null
+  );
+  const [locationSource, setLocationSource] = useState<
+    'manual' | 'detected' | null
+  >(farmer?.location_source ?? null);
+
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileMsg, setProfileMsg] = useState<string | null>(null);
   const [profileErr, setProfileErr] = useState<string | null>(null);
 
+  // Profile photo state
+  const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
+  const [pendingPhotoPreview, setPendingPhotoPreview] = useState<string | null>(
+    null
+  );
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoMsg, setPhotoMsg] = useState<string | null>(null);
+  const [photoErr, setPhotoErr] = useState<string | null>(null);
+
+  // Geolocation detection state
+  const [isDetectingLoc, setIsDetectingLoc] = useState(false);
+  const [detectError, setDetectError] = useState<string | null>(null);
+  const [detectedCandidate, setDetectedCandidate] =
+    useState<GeoLocationOption | null>(null);
+
+  // Farms & crops state
   const [farms, setFarms] = useState<FarmRecord[]>([]);
   const [farmsLoading, setFarmsLoading] = useState(true);
   const [farmsError, setFarmsError] = useState<string | null>(null);
-
-  // Add Farm state
   const [showAddFarm, setShowAddFarm] = useState(false);
   const [farmName, setFarmName] = useState('');
   const [farmVillage, setFarmVillage] = useState('');
@@ -57,12 +106,11 @@ export function ProfileAndFarmsPage({
   const [soilType, setSoilType] = useState('');
   const [irrigationSource, setIrrigationSource] = useState('');
   const [savingFarm, setSavingFarm] = useState(false);
-
-  // Add Crop state
-  const [addingCropFarmId, setAddingCropFarmId] = useState<number | null>(null);
   const [confirmDeleteFarmId, setConfirmDeleteFarmId] = useState<number | null>(
     null
   );
+
+  const [addingCropFarmId, setAddingCropFarmId] = useState<number | null>(null);
   const [cropName, setCropName] = useState('');
   const [cropVariety, setCropVariety] = useState('');
   const [cropStage, setCropStage] = useState('');
@@ -87,35 +135,207 @@ export function ProfileAndFarmsPage({
   useEffect(() => {
     if (farmer) {
       setFullName(farmer.full_name);
-      setEmail(farmer.email);
       setPhone(farmer.phone_number ?? '');
+      setPreferredLanguage(farmer.preferred_language ?? 'en');
       setVillage(farmer.village ?? '');
       setDistrict(farmer.district ?? '');
       setStateName(farmer.state ?? '');
+      setCountry(farmer.country ?? '');
+      setPostalCode(farmer.postal_code ?? '');
+      setLatitude(farmer.latitude ?? null);
+      setLongitude(farmer.longitude ?? null);
+      setLocationSource(farmer.location_source ?? null);
       void loadFarms();
     }
   }, [farmer, loadFarms]);
+
+  useEffect(() => {
+    if (!pendingPhotoFile) {
+      setPendingPhotoPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(pendingPhotoFile);
+    setPendingPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [pendingPhotoFile]);
 
   if (!farmer) {
     return null;
   }
 
+  const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const validation = validateCropImage(file);
+    if (!validation.valid) {
+      setPhotoErr(validation.error);
+      return;
+    }
+    setPhotoErr(null);
+    setPhotoMsg(null);
+    setPendingPhotoFile(file);
+  };
+
+  const handleUploadPhoto = async () => {
+    if (!pendingPhotoFile || photoBusy) return;
+    setPhotoBusy(true);
+    setPhotoErr(null);
+    setPhotoMsg(null);
+    try {
+      const updated = await uploadMyProfilePhoto(pendingPhotoFile);
+      setFarmerProfile(updated);
+      setPendingPhotoFile(null);
+      setPhotoMsg('Profile photo saved.');
+    } catch (err) {
+      setPhotoErr(
+        err instanceof Error ? err.message : 'Unable to upload profile photo.'
+      );
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    if (photoBusy) return;
+    setPhotoBusy(true);
+    setPhotoErr(null);
+    setPhotoMsg(null);
+    try {
+      const updated = await deleteMyProfilePhoto();
+      setFarmerProfile(updated);
+      setPendingPhotoFile(null);
+      setPhotoMsg('Profile photo removed.');
+    } catch (err) {
+      setPhotoErr(
+        err instanceof Error ? err.message : 'Unable to remove profile photo.'
+      );
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const handleDetectLocation = () => {
+    if (!('geolocation' in navigator)) {
+      setDetectError(
+        'Location detection is not supported by this browser. You can enter your location manually below.'
+      );
+      return;
+    }
+
+    setDetectError(null);
+    setDetectedCandidate(null);
+    setIsDetectingLoc(true);
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const resolved = await reverseResolveLocationName(
+            pos.coords.latitude,
+            pos.coords.longitude
+          );
+          setDetectedCandidate(resolved);
+        } catch {
+          setDetectedCandidate({
+            id: 'gps-fallback',
+            name: 'Detected Coordinates',
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude,
+            region: '',
+            country: '',
+            reverseGeocoded: false,
+          });
+        } finally {
+          setIsDetectingLoc(false);
+        }
+      },
+      (geoErr) => {
+        setIsDetectingLoc(false);
+        switch (geoErr.code) {
+          case geoErr.PERMISSION_DENIED:
+            setDetectError(
+              'Location permission was denied. You can allow location access in your browser settings or enter your village, district, and state manually below.'
+            );
+            break;
+          case geoErr.POSITION_UNAVAILABLE:
+            setDetectError(
+              'Device location is unavailable right now. Please enter your location manually.'
+            );
+            break;
+          case geoErr.TIMEOUT:
+            setDetectError(
+              'Location detection timed out. Please retry or enter your location manually.'
+            );
+            break;
+          default:
+            setDetectError(
+              'Unable to detect location. Please enter your location manually.'
+            );
+        }
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+    );
+  };
+
+  const handleConfirmDetectedLocation = async (coordinatesOnly: boolean) => {
+    if (!detectedCandidate || profileSaving) return;
+    setProfileSaving(true);
+    setProfileErr(null);
+    setProfileMsg(null);
+
+    const parts = detectedCandidate.addressParts;
+    const nextVillage = coordinatesOnly ? village : (parts?.village || village);
+    const nextDistrict = coordinatesOnly ? district : (parts?.district || district);
+    const nextState = coordinatesOnly ? stateName : (parts?.state || stateName);
+    const nextCountry = coordinatesOnly ? country : (parts?.country || country);
+    const nextPostal = coordinatesOnly ? postalCode : (parts?.postalCode || postalCode);
+
+    try {
+      const updated = await updateMyProfile({
+        village: nextVillage.trim(),
+        district: nextDistrict.trim(),
+        state: nextState.trim(),
+        country: nextCountry.trim(),
+        postal_code: nextPostal.trim(),
+        latitude: detectedCandidate.latitude,
+        longitude: detectedCandidate.longitude,
+        location_source: 'detected',
+      });
+      setFarmerProfile(updated);
+      setDetectedCandidate(null);
+      setProfileMsg('Confirmed detected location saved to your profile.');
+    } catch (err) {
+      setProfileErr(
+        err instanceof Error ? err.message : 'Failed to save detected location.'
+      );
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (fullName.trim().length < 2) {
+      setProfileErr('Full name must be at least 2 characters.');
+      return;
+    }
     setProfileMsg(null);
     setProfileErr(null);
     setProfileSaving(true);
     try {
       const updated = await updateMyProfile({
         full_name: fullName.trim(),
-        email: email.trim(),
         phone_number: phone.trim(),
+        preferred_language: preferredLanguage,
         village: village.trim(),
         district: district.trim(),
         state: stateName.trim(),
+        country: country.trim(),
+        postal_code: postalCode.trim(),
+        location_source: 'manual',
       });
       setFarmerProfile(updated);
-      setProfileMsg('Profile updated.');
+      setProfileMsg('Profile and manual location saved.');
     } catch (err) {
       setProfileErr(
         err instanceof Error ? err.message : 'Failed to update profile.'
@@ -125,11 +345,57 @@ export function ProfileAndFarmsPage({
     }
   };
 
+  const handleClearCoordinates = async () => {
+    if (profileSaving) return;
+    setProfileSaving(true);
+    setProfileErr(null);
+    setProfileMsg(null);
+    try {
+      const updated = await updateMyProfile({
+        latitude: null,
+        longitude: null,
+        location_source: 'manual',
+      });
+      setFarmerProfile(updated);
+      setProfileMsg('Saved GPS coordinates cleared.');
+    } catch (err) {
+      setProfileErr(
+        err instanceof Error ? err.message : 'Failed to clear coordinates.'
+      );
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
+  const handleResetProfileEdits = () => {
+    setFullName(farmer.full_name);
+    setPhone(farmer.phone_number ?? '');
+    setPreferredLanguage(farmer.preferred_language ?? 'en');
+    setVillage(farmer.village ?? '');
+    setDistrict(farmer.district ?? '');
+    setStateName(farmer.state ?? '');
+    setCountry(farmer.country ?? '');
+    setPostalCode(farmer.postal_code ?? '');
+    setDetectedCandidate(null);
+    setDetectError(null);
+    setProfileErr(null);
+    setProfileMsg(null);
+  };
+
   const handleCreateFarm = async (e: React.FormEvent) => {
     e.preventDefault();
     const areaNum = Number(farmArea);
-    if (!farmName.trim() || !farmVillage.trim() || !farmDistrict.trim() || !farmState.trim() || !Number.isFinite(areaNum) || areaNum <= 0) {
-      setFarmsError('Please fill farm name, village, district, state, and a positive area.');
+    if (
+      !farmName.trim() ||
+      !farmVillage.trim() ||
+      !farmDistrict.trim() ||
+      !farmState.trim() ||
+      !Number.isFinite(areaNum) ||
+      areaNum <= 0
+    ) {
+      setFarmsError(
+        'Please fill farm name, village, district, state, and a positive area.'
+      );
       return;
     }
     setFarmsError(null);
@@ -216,39 +482,138 @@ export function ProfileAndFarmsPage({
         <Badge tone="success">Authenticated Farmer Account</Badge>
       </div>
 
-      {/* Farmer Profile */}
+      {/* Profile Photo & Identity */}
       <Card className="space-y-4">
-        <div className="flex items-center gap-2.5">
-          <User className="h-5 w-5 text-agri-600" />
-          <h2 className="font-display text-lg font-bold text-ink-primary">
-            Farmer Profile
-          </h2>
-        </div>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+          <FarmerAvatar
+            fullName={farmer.full_name}
+            photoUrl={pendingPhotoPreview ?? farmer.profile_photo_url}
+            size="lg"
+          />
 
-        <form onSubmit={handleSaveProfile} className="space-y-4">
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+          <div className="flex-1 space-y-2">
+            <div>
+              <h2 className="font-display text-lg font-bold text-ink-primary">
+                {farmer.full_name}
+              </h2>
+              <p className="text-xs text-ink-muted">
+                JPG, JPEG, PNG, or WEBP · Max 5 MB · Stored privately on backend
+              </p>
+            </div>
+
+            <input
+              id={photoInputId}
+              ref={photoInputRef}
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+              onChange={handlePhotoFileChange}
+              className="sr-only"
+            />
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={photoBusy}
+                onClick={() => photoInputRef.current?.click()}
+              >
+                <Camera className="h-3.5 w-3.5" />
+                <span>
+                  {farmer.profile_photo_url ? 'Change Photo' : 'Upload Photo'}
+                </span>
+              </Button>
+
+              {pendingPhotoFile && (
+                <>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    isLoading={photoBusy}
+                    onClick={() => void handleUploadPhoto()}
+                  >
+                    Save Photo
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={photoBusy}
+                    onClick={() => setPendingPhotoFile(null)}
+                  >
+                    Cancel
+                  </Button>
+                </>
+              )}
+
+              {farmer.profile_photo_url && !pendingPhotoFile && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  isLoading={photoBusy}
+                  onClick={() => void handleRemovePhoto()}
+                  className="text-red-700 hover:bg-red-50 hover:text-red-800"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Remove Photo</span>
+                </Button>
+              )}
+            </div>
+
+            {photoMsg && (
+              <p className="flex items-center gap-1.5 text-xs font-medium text-forest-800">
+                <CheckCircle2 className="h-3.5 w-3.5 text-agri-600" />
+                <span>{photoMsg}</span>
+              </p>
+            )}
+            {photoErr && (
+              <p role="alert" className="flex items-center gap-1.5 text-xs text-red-700">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                <span>{photoErr}</span>
+              </p>
+            )}
+          </div>
+        </div>
+      </Card>
+
+      {/* Personal Details & Location Settings */}
+      <form onSubmit={handleSaveProfile} className="space-y-6">
+        <Card className="space-y-4">
+          <div className="flex items-center gap-2.5">
+            <User className="h-5 w-5 text-agri-600" />
+            <h2 className="font-display text-lg font-bold text-ink-primary">
+              Personal Details
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                Full Name
+                Full Name <span className="text-red-600">*</span>
               </label>
               <input
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
+                className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
             </div>
+
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                Email
+                Email <span className="text-ink-muted font-normal">(Sign-in ID)</span>
               </label>
               <input
                 type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
+                value={farmer.email}
+                readOnly
+                disabled
+                className="w-full rounded-xl border border-border-subtle bg-surface-muted px-3 py-2 text-sm text-ink-muted cursor-not-allowed"
               />
             </div>
+
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
                 Phone Number
@@ -258,21 +623,170 @@ export function ProfileAndFarmsPage({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="Optional"
-                className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
+                className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
             </div>
+
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                Village
+                Preferred Language
+              </label>
+              <div className="relative">
+                <Globe className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
+                <select
+                  value={preferredLanguage}
+                  onChange={(e) =>
+                    setPreferredLanguage(e.target.value as SupportedLanguage)
+                  }
+                  className="w-full rounded-xl border border-border-subtle bg-warm-white pl-8 pr-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
+                >
+                  {SUPPORTED_LANGUAGES.map((lang) => (
+                    <option key={lang.value} value={lang.value}>
+                      {lang.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        {/* Dedicated Location Section */}
+        <Card className="space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <MapPin className="h-5 w-5 text-agri-600" />
+                <h2 className="font-display text-lg font-bold text-ink-primary">
+                  Farm &amp; Profile Location
+                </h2>
+                {locationSource && (
+                  <Badge tone="neutral" className="capitalize">
+                    {locationSource}
+                  </Badge>
+                )}
+              </div>
+              <p className="text-xs text-ink-secondary max-w-2xl leading-relaxed">
+                Your location is used only when you choose to share or enter it—to
+                pre-fill local weather and regional crop context. We never track your
+                movement continuously.
+              </p>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              isLoading={isDetectingLoc}
+              onClick={handleDetectLocation}
+              className="shrink-0"
+            >
+              {latitude !== null ? (
+                <RefreshCw className="h-3.5 w-3.5" />
+              ) : (
+                <Navigation className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {latitude !== null ? 'Refresh Location' : 'Detect My Location'}
+              </span>
+            </Button>
+          </div>
+
+          {detectError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
+            >
+              <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-amber-700" />
+              <span>{detectError}</span>
+            </div>
+          )}
+
+          {/* Confirmation Card for Detected Location */}
+          {detectedCandidate && (
+            <div className="rounded-xl border border-agri-500/40 bg-agri-50/70 p-4 space-y-3">
+              <div className="space-y-1">
+                <p className="font-display text-sm font-semibold text-forest-950">
+                  Confirm Detected Location
+                </p>
+                {detectedCandidate.reverseGeocoded &&
+                detectedCandidate.addressParts ? (
+                  <p className="text-xs text-forest-900">
+                    Detected:{' '}
+                    <strong>
+                      {[
+                        detectedCandidate.addressParts.village,
+                        detectedCandidate.addressParts.district,
+                        detectedCandidate.addressParts.state,
+                        detectedCandidate.addressParts.country,
+                        detectedCandidate.addressParts.postalCode,
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
+                    </strong>{' '}
+                    ({detectedCandidate.latitude.toFixed(4)}°,{' '}
+                    {detectedCandidate.longitude.toFixed(4)}°)
+                  </p>
+                ) : (
+                  <p className="text-xs text-amber-900">
+                    Coordinates detected ({detectedCandidate.latitude.toFixed(4)}°,{' '}
+                    {detectedCandidate.longitude.toFixed(4)}°), but reverse-geocoding
+                    could not resolve a place name. You can save coordinates only or
+                    discard and type your address manually.
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {detectedCandidate.reverseGeocoded ? (
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    isLoading={profileSaving}
+                    onClick={() => void handleConfirmDetectedLocation(false)}
+                  >
+                    Confirm &amp; Save Location
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    isLoading={profileSaving}
+                    onClick={() => void handleConfirmDetectedLocation(true)}
+                  >
+                    Save Coordinates Only
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={profileSaving}
+                  onClick={() => setDetectedCandidate(null)}
+                >
+                  Discard
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Manual Location Inputs */}
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-ink-primary">
+                Village / Locality
               </label>
               <input
                 type="text"
                 value={village}
                 onChange={(e) => setVillage(e.target.value)}
-                placeholder="Optional"
-                className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
+                placeholder="e.g., Bilkisganj"
+                className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
             </div>
+
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
                 District
@@ -281,10 +795,11 @@ export function ProfileAndFarmsPage({
                 type="text"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                placeholder="Optional"
-                className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
+                placeholder="e.g., Sehore"
+                className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
             </div>
+
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
                 State
@@ -293,11 +808,52 @@ export function ProfileAndFarmsPage({
                 type="text"
                 value={stateName}
                 onChange={(e) => setStateName(e.target.value)}
-                placeholder="Optional"
-                className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
+                placeholder="e.g., Madhya Pradesh"
+                className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-ink-primary">
+                Country
+              </label>
+              <input
+                type="text"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                placeholder="e.g., India"
+                className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-ink-primary">
+                Postal Code
+              </label>
+              <input
+                type="text"
+                value={postalCode}
+                onChange={(e) => setPostalCode(e.target.value)}
+                placeholder="e.g., 466001"
+                className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
             </div>
           </div>
+
+          {latitude !== null && longitude !== null && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-muted/60 px-3.5 py-2 text-xs text-ink-secondary border border-border-subtle">
+              <span>
+                Saved coordinates: {latitude.toFixed(4)}°, {longitude.toFixed(4)}°
+              </span>
+              <button
+                type="button"
+                onClick={() => void handleClearCoordinates()}
+                className="text-red-700 hover:underline cursor-pointer"
+              >
+                Clear Coordinates
+              </button>
+            </div>
+          )}
 
           {profileMsg && (
             <p className="flex items-center gap-1.5 text-xs font-medium text-forest-800">
@@ -306,17 +862,28 @@ export function ProfileAndFarmsPage({
             </p>
           )}
           {profileErr && (
-            <p className="flex items-center gap-1.5 text-xs text-red-700">
-              <AlertCircle className="h-4 w-4" />
+            <p role="alert" className="flex items-center gap-1.5 text-xs text-red-700">
+              <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{profileErr}</span>
             </p>
           )}
 
-          <Button type="submit" variant="primary" size="sm" isLoading={profileSaving}>
-            Save Profile
-          </Button>
-        </form>
-      </Card>
+          <div className="flex flex-wrap gap-2.5 pt-1">
+            <Button type="submit" variant="primary" size="sm" isLoading={profileSaving}>
+              Save Profile &amp; Location
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={profileSaving}
+              onClick={handleResetProfileEdits}
+            >
+              Cancel Changes
+            </Button>
+          </div>
+        </Card>
+      </form>
 
       {/* Farms & Crops */}
       <div className="space-y-4">

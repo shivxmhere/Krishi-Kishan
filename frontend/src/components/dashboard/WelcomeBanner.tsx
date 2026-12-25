@@ -20,8 +20,9 @@ export function WelcomeBanner({ onNavigate }: WelcomeBannerProps) {
   const greeting = getGreeting();
 
   const locationText = farmer
-    ? [farmer.village, farmer.district, farmer.state].filter(Boolean).join(', ') ||
-      'Location not set'
+    ? [farmer.village, farmer.district, farmer.state, farmer.country]
+        .filter(Boolean)
+        .join(', ') || 'Location not set'
     : 'Smart Farming Companion';
 
   return (

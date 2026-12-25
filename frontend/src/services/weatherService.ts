@@ -9,6 +9,15 @@ const GEOCODING_API_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const REVERSE_GEOCODE_URL = 'https://nominatim.openstreetmap.org/reverse';
 const REQUEST_TIMEOUT_MS = 10000;
 
+export interface ResolvedAddressParts {
+  village: string;
+  city: string;
+  district: string;
+  state: string;
+  country: string;
+  postalCode: string;
+}
+
 export interface GeoLocationOption {
   id: string;
   name: string;
@@ -16,6 +25,8 @@ export interface GeoLocationOption {
   longitude: number;
   region: string;
   country: string;
+  reverseGeocoded?: boolean;
+  addressParts?: ResolvedAddressParts;
 }
 
 export interface CurrentWeather {
@@ -262,6 +273,7 @@ export async function reverseResolveLocationName(
     longitude,
     region: 'GPS Coordinates',
     country: '',
+    reverseGeocoded: false,
   };
 
   try {
@@ -269,28 +281,36 @@ export async function reverseResolveLocationName(
       format: 'jsonv2',
       lat: String(latitude),
       lon: String(longitude),
-      zoom: '12',
+      zoom: '14',
     });
     const data = await fetchJsonWithTimeout<{
       address?: {
+        hamlet?: string;
         village?: string;
+        suburb?: string;
         town?: string;
         city?: string;
         county?: string;
         state_district?: string;
         state?: string;
         country?: string;
+        postcode?: string;
       };
     }>(`${REVERSE_GEOCODE_URL}?${params.toString()}`, signal);
 
     const addr = data.address;
     if (!addr) return fallback;
 
-    const placeName =
-      addr.village || addr.town || addr.city || addr.county || fallback.name;
-    const regionParts = [addr.state_district, addr.state].filter(
-      (part): part is string => Boolean(part && part.trim())
-    );
+    const villageOrLocality =
+      addr.village || addr.hamlet || addr.suburb || addr.town || addr.city || '';
+    const cityOrTown = addr.city || addr.town || '';
+    const districtName = addr.state_district || addr.county || '';
+    const stateName = addr.state || '';
+    const countryName = addr.country || '';
+    const postalCode = addr.postcode || '';
+
+    const placeName = villageOrLocality || districtName || fallback.name;
+    const regionParts = [districtName, stateName].filter((part) => Boolean(part.trim()));
 
     return {
       id: fallback.id,
@@ -298,7 +318,16 @@ export async function reverseResolveLocationName(
       latitude,
       longitude,
       region: regionParts.join(', ') || 'Detected via GPS',
-      country: addr.country ?? '',
+      country: countryName,
+      reverseGeocoded: true,
+      addressParts: {
+        village: villageOrLocality,
+        city: cityOrTown,
+        district: districtName,
+        state: stateName,
+        country: countryName,
+        postalCode,
+      },
     };
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {

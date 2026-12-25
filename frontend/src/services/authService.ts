@@ -95,6 +95,39 @@ export async function updateMyProfile(
   });
 }
 
+export async function uploadMyProfilePhoto(
+  imageFile: File
+): Promise<FarmerProfile> {
+  const formData = new FormData();
+  formData.append('image', imageFile);
+
+  const response = await fetch(apiUrl('/api/v1/farmers/me/photo'), {
+    method: 'POST',
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    let detail = `Photo upload failed with HTTP ${response.status}.`;
+    try {
+      const errBody = (await response.json()) as { detail?: unknown };
+      if (typeof errBody.detail === 'string') detail = errBody.detail;
+    } catch {
+      // Ignore parse failure
+    }
+    throw new Error(detail);
+  }
+
+  return (await response.json()) as FarmerProfile;
+}
+
+export async function deleteMyProfilePhoto(): Promise<FarmerProfile> {
+  return apiJson<FarmerProfile>('/api/v1/farmers/me/photo', {
+    method: 'DELETE',
+  });
+}
+
 export async function fetchMyFarms(): Promise<FarmRecord[]> {
   return apiJson<FarmRecord[]>('/api/v1/farms', { method: 'GET' });
 }

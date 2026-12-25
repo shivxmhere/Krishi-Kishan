@@ -23,14 +23,26 @@ router = APIRouter()
 
 
 def _to_farmer_out(farmer: Farmer) -> FarmerOut:
+    photo_url = None
+    if farmer.profile_photo_filename:
+        version_ts = int(farmer.updated_at.timestamp()) if farmer.updated_at else 0
+        photo_url = f"{settings.API_V1_PREFIX}/farmers/me/photo?v={version_ts}"
+
     return FarmerOut(
         id=farmer.id,
         full_name=farmer.full_name,
         email=farmer.email,
         phone_number=farmer.phone_number,
+        profile_photo_url=photo_url,
         village=farmer.village,
         district=farmer.district,
         state=farmer.state,
+        country=farmer.country,
+        postal_code=farmer.postal_code,
+        preferred_language=farmer.preferred_language or "en",
+        latitude=farmer.latitude,
+        longitude=farmer.longitude,
+        location_source=farmer.location_source,
         created_at=farmer.created_at,
         updated_at=farmer.updated_at,
     )
