@@ -6,16 +6,19 @@ import {
   CheckCheck,
   CloudSun,
   Compass,
+  LogIn,
+  LogOut,
   MapPin,
   Menu,
   Sprout,
   Stethoscope,
   TrendingUp,
+  User,
   Users,
   X,
 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 import {
-  DEMO_FARMER_PROFILE,
   INITIAL_DEMO_NOTIFICATIONS,
   type NotificationDemoItem,
 } from '@/data/dashboardDemoData';
@@ -47,6 +50,7 @@ const PRIMARY_NAV: NavItem[] = [
 const MOBILE_BOTTOM_NAV: NavItem[] = PRIMARY_NAV.slice(0, 5);
 
 export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
+  const { farmer, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -57,6 +61,19 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
   const headerActionsRef = useRef<HTMLDivElement>(null);
   const unreadCount = notifications.filter((n) => n.unread).length;
   const currentMeta = ROUTE_META[activeRoute];
+
+  const initials = farmer
+    ? farmer.full_name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((p) => p[0]?.toUpperCase() ?? '')
+        .join('')
+    : '';
+  const farmerLocation = farmer
+    ? [farmer.village, farmer.district, farmer.state].filter(Boolean).join(', ') ||
+      farmer.email
+    : '';
 
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
@@ -94,6 +111,13 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
 
   const handleMarkAllRead = () => {
     setNotifications((prev) => prev.map((item) => ({ ...item, unread: false })));
+  };
+
+  const handleLogout = async () => {
+    setProfileOpen(false);
+    setMobileMenuOpen(false);
+    await logout();
+    onNavigate('login');
   };
 
   return (
@@ -144,7 +168,28 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
           })}
         </nav>
 
-        <div className="p-3.5 border-t border-border-subtle space-y-2">
+        <div className="p-3.5 border-t border-border-subtle space-y-1.5">
+          {farmer && (
+            <button
+              type="button"
+              onClick={() => handleSelectRoute('profile')}
+              aria-current={activeRoute === 'profile' ? 'page' : undefined}
+              className={cn(
+                'w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-agri-500',
+                activeRoute === 'profile'
+                  ? 'bg-agri-50 text-forest-900 border border-agri-500/30'
+                  : 'text-ink-secondary hover:bg-surface-muted hover:text-ink-primary'
+              )}
+            >
+              <User
+                className={cn(
+                  'h-4 w-4 shrink-0',
+                  activeRoute === 'profile' ? 'text-agri-600' : 'text-ink-muted'
+                )}
+              />
+              <span>Profile &amp; Farms</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => handleSelectRoute('architecture')}
@@ -216,28 +261,39 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                 )}
               </button>
 
-              <button
-                type="button"
-                aria-label="Open farmer profile summary"
-                aria-expanded={profileOpen}
-                onClick={() => {
-                  setProfileOpen((prev) => !prev);
-                  setNotificationsOpen(false);
-                }}
-                className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface px-2.5 py-1.5 hover:bg-surface-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-agri-500"
-              >
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-forest-800 text-xs font-bold text-white">
-                  {DEMO_FARMER_PROFILE.initials}
-                </span>
-                <span className="hidden md:flex flex-col items-start text-left leading-tight">
-                  <span className="text-xs font-semibold text-ink-primary">
-                    {DEMO_FARMER_PROFILE.name}
+              {farmer ? (
+                <button
+                  type="button"
+                  aria-label="Open farmer profile summary"
+                  aria-expanded={profileOpen}
+                  onClick={() => {
+                    setProfileOpen((prev) => !prev);
+                    setNotificationsOpen(false);
+                  }}
+                  className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface px-2.5 py-1.5 hover:bg-surface-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-agri-500"
+                >
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-forest-800 text-xs font-bold text-white">
+                    {initials || 'F'}
                   </span>
-                  <span className="text-[11px] text-ink-muted">
-                    {DEMO_FARMER_PROFILE.location}
+                  <span className="hidden md:flex flex-col items-start text-left leading-tight">
+                    <span className="text-xs font-semibold text-ink-primary">
+                      {farmer.full_name}
+                    </span>
+                    <span className="text-[11px] text-ink-muted max-w-[160px] truncate">
+                      {farmerLocation}
+                    </span>
                   </span>
-                </span>
-              </button>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleSelectRoute('login')}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-forest-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-forest-900 transition-colors cursor-pointer"
+                >
+                  <LogIn className="h-3.5 w-3.5" />
+                  <span>Sign In</span>
+                </button>
+              )}
 
               {/* Notifications Popover */}
               {notificationsOpen && (
@@ -252,7 +308,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                         Farm Alerts
                       </p>
                       <p className="text-[11px] text-ink-muted">
-                        Sample demonstration notifications
+                        Sample seasonal notifications
                       </p>
                     </div>
                     {unreadCount > 0 && (
@@ -295,7 +351,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
               )}
 
               {/* Farmer Profile Popover */}
-              {profileOpen && (
+              {profileOpen && farmer && (
                 <div
                   role="dialog"
                   aria-label="Farmer profile details"
@@ -303,33 +359,39 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                 >
                   <div className="flex items-center gap-3 pb-3 border-b border-border-subtle">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest-800 text-sm font-bold text-white">
-                      {DEMO_FARMER_PROFILE.initials}
+                      {initials || 'F'}
                     </div>
-                    <div>
-                      <p className="font-display text-sm font-bold text-ink-primary">
-                        {DEMO_FARMER_PROFILE.name}
+                    <div className="min-w-0">
+                      <p className="font-display text-sm font-bold text-ink-primary truncate">
+                        {farmer.full_name}
                       </p>
-                      <p className="text-[11px] font-medium text-agri-600">
-                        Demo Farmer Profile
+                      <p className="text-[11px] font-medium text-agri-600 truncate">
+                        {farmer.email}
                       </p>
                     </div>
                   </div>
                   <div className="mt-3 space-y-2 text-xs text-ink-secondary">
                     <div className="flex items-center gap-2">
                       <MapPin className="h-3.5 w-3.5 text-ink-muted shrink-0" />
-                      <span>{DEMO_FARMER_PROFILE.location}</span>
+                      <span className="truncate">{farmerLocation}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-lg bg-surface-muted px-2.5 py-2">
-                      <span className="text-ink-muted">Land Holding</span>
-                      <span className="font-medium text-ink-primary">
-                        {DEMO_FARMER_PROFILE.farmSize}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between rounded-lg bg-surface-muted px-2.5 py-2">
-                      <span className="text-ink-muted">Active Cycle</span>
-                      <span className="font-medium text-ink-primary">
-                        {DEMO_FARMER_PROFILE.primarySeason}
-                      </span>
+                    <div className="pt-2 flex flex-col gap-1.5 border-t border-border-subtle">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectRoute('profile')}
+                        className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-left font-medium text-ink-primary hover:bg-surface-muted cursor-pointer"
+                      >
+                        <User className="h-3.5 w-3.5 text-agri-600" />
+                        <span>Manage Profile &amp; Farms</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleLogout()}
+                        className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-left font-medium text-red-700 hover:bg-red-50 cursor-pointer"
+                      >
+                        <LogOut className="h-3.5 w-3.5" />
+                        <span>Sign Out</span>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -363,6 +425,21 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                   </button>
                 );
               })}
+              {farmer && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectRoute('profile')}
+                  className={cn(
+                    'w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer',
+                    activeRoute === 'profile'
+                      ? 'bg-agri-50 text-forest-900 border border-agri-500/30'
+                      : 'text-ink-secondary hover:bg-surface-muted'
+                  )}
+                >
+                  <User className="h-4 w-4 shrink-0" />
+                  <span>Profile &amp; Farms</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => handleSelectRoute('architecture')}

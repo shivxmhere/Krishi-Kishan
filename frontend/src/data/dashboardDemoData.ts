@@ -1,5 +1,3 @@
-import type { RouteId } from '@/types/navigation';
-
 export interface FarmerProfileDemo {
   name: string;
   initials: string;
@@ -62,7 +60,7 @@ export interface InsightDemoItem {
 }
 
 export interface ModulePlaceholderSpec {
-  id: Exclude<RouteId, 'dashboard' | 'architecture'>;
+  id: 'crop-doctor' | 'krishi-ai' | 'weather' | 'market' | 'farmer-connect';
   name: string;
   tagline: string;
   description: string;

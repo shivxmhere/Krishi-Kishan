@@ -44,6 +44,7 @@ async function requestJson<T>(
   try {
     const response = await fetch(url, {
       ...options,
+      credentials: 'include',
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
@@ -63,7 +64,7 @@ async function requestJson<T>(
           if (first?.msg) detail = first.msg;
         }
       } catch {
-        // Ignore JSON parse error on error response
+        // Ignore parse failure
       }
       throw new Error(detail);
     }
@@ -97,7 +98,6 @@ export interface FetchListingsFilters {
   category?: string;
   location?: string;
   status?: ListingStatus | 'all';
-  ownerKey?: string;
   sort?: MarketplaceSort;
 }
 
@@ -112,11 +112,23 @@ export async function fetchListings(
   }
   if (filters.location?.trim()) params.set('location', filters.location.trim());
   if (filters.status) params.set('status', filters.status);
-  if (filters.ownerKey?.trim()) params.set('owner_key', filters.ownerKey.trim());
   if (filters.sort) params.set('sort', filters.sort);
 
   return requestJson<ListingListResponse>(
     apiUrl(`/api/v1/marketplace/listings?${params.toString()}`),
+    { method: 'GET' },
+    signal
+  );
+}
+
+export async function fetchMyListings(
+  status?: ListingStatus | 'all',
+  signal?: AbortSignal
+): Promise<ListingListResponse> {
+  const params = new URLSearchParams();
+  if (status) params.set('status', status);
+  return requestJson<ListingListResponse>(
+    apiUrl(`/api/v1/marketplace/my-listings?${params.toString()}`),
     { method: 'GET' },
     signal
   );
@@ -133,12 +145,10 @@ export async function createListing(
 
 export async function updateListing(
   listingId: number,
-  ownerKey: string,
   payload: ListingUpdatePayload
 ): Promise<ProduceListing> {
-  const params = new URLSearchParams({ owner_key: ownerKey });
   return requestJson<ProduceListing>(
-    apiUrl(`/api/v1/marketplace/listings/${listingId}?${params.toString()}`),
+    apiUrl(`/api/v1/marketplace/listings/${listingId}`),
     {
       method: 'PATCH',
       body: JSON.stringify(payload),
@@ -146,13 +156,9 @@ export async function updateListing(
   );
 }
 
-export async function deleteListing(
-  listingId: number,
-  ownerKey: string
-): Promise<void> {
-  const params = new URLSearchParams({ owner_key: ownerKey });
+export async function deleteListing(listingId: number): Promise<void> {
   return requestJson<void>(
-    apiUrl(`/api/v1/marketplace/listings/${listingId}?${params.toString()}`),
+    apiUrl(`/api/v1/marketplace/listings/${listingId}`),
     { method: 'DELETE' }
   );
 }
@@ -171,14 +177,10 @@ export async function submitEnquiry(
 }
 
 export async function fetchOwnerEnquiries(
-  listingId: number,
-  ownerKey: string
+  listingId: number
 ): Promise<OwnerEnquiryItem[]> {
-  const params = new URLSearchParams({ owner_key: ownerKey });
   return requestJson<OwnerEnquiryItem[]>(
-    apiUrl(
-      `/api/v1/marketplace/listings/${listingId}/enquiries?${params.toString()}`
-    ),
+    apiUrl(`/api/v1/marketplace/listings/${listingId}/enquiries`),
     { method: 'GET' }
   );
 }

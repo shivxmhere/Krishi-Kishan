@@ -11,15 +11,15 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   fetchOwnerEnquiries,
   submitEnquiry,
 } from '@/services/marketplaceService';
-import {
-  DEMO_FARMER_IDENTITY,
-  type EnquirySubmitResponse,
-  type OwnerEnquiryItem,
-  type ProduceListing,
+import type {
+  EnquirySubmitResponse,
+  OwnerEnquiryItem,
+  ProduceListing,
 } from '@/types/marketplace';
 import { formatInr } from '@/utils/marketInsights';
 
@@ -35,7 +35,8 @@ export function ListingDetailModal({
   onEnquirySubmitted,
 }: ListingDetailModalProps) {
   const titleId = useId();
-  const isOwner = listing.owner_key === DEMO_FARMER_IDENTITY.ownerKey;
+  const { farmer } = useAuth();
+  const isOwner = Boolean(farmer && listing.farmer_id === farmer.id);
 
   const [buyerName, setBuyerName] = useState('');
   const [contactDetails, setContactDetails] = useState('');
@@ -60,7 +61,7 @@ export function ListingDetailModal({
   useEffect(() => {
     if (!isOwner || listing.enquiry_count === 0) return;
     setLoadingEnquiries(true);
-    fetchOwnerEnquiries(listing.id, DEMO_FARMER_IDENTITY.ownerKey)
+    fetchOwnerEnquiries(listing.id)
       .then(setOwnerEnquiries)
       .catch(() => setOwnerEnquiries([]))
       .finally(() => setLoadingEnquiries(false));
@@ -213,7 +214,7 @@ export function ListingDetailModal({
               <p className="font-display text-sm font-semibold text-ink-primary">
                 Received Buyer Enquiries ({listing.enquiry_count})
               </p>
-              <Badge tone="neutral">Demo Owner View</Badge>
+              <Badge tone="neutral">Owner View</Badge>
             </div>
             {loadingEnquiries ? (
               <p className="text-xs text-ink-muted">Loading enquiries...</p>

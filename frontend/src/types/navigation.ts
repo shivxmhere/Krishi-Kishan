@@ -5,6 +5,9 @@ export type RouteId =
   | 'weather'
   | 'market'
   | 'farmer-connect'
+  | 'profile'
+  | 'login'
+  | 'register'
   | 'architecture';
 
 export interface RouteMeta {
@@ -17,7 +20,7 @@ export const ROUTE_META: Record<RouteId, RouteMeta> = {
   dashboard: {
     id: 'dashboard',
     title: 'Farmer Dashboard',
-    subtitle: 'Daily field overview, crop health, and seasonal reminders',
+    subtitle: 'Your farms, crops, weather, and quick tools',
   },
   'crop-doctor': {
     id: 'crop-doctor',
@@ -43,6 +46,21 @@ export const ROUTE_META: Record<RouteId, RouteMeta> = {
     id: 'farmer-connect',
     title: 'Farmer Connect',
     subtitle: 'Publish harvest produce and manage buyer enquiries',
+  },
+  profile: {
+    id: 'profile',
+    title: 'Profile & Farms',
+    subtitle: 'Manage your farmer account, farms, and crops',
+  },
+  login: {
+    id: 'login',
+    title: 'Sign In',
+    subtitle: 'Access your Krishi-Kishan farmer account',
+  },
+  register: {
+    id: 'register',
+    title: 'Create Account',
+    subtitle: 'Register a new Krishi-Kishan farmer account',
   },
   architecture: {
     id: 'architecture',

@@ -1,8 +1,8 @@
 import React, { useEffect, useId, useState } from 'react';
 import { AlertCircle, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { useAuth } from '@/contexts/AuthContext';
 import {
-  DEMO_FARMER_IDENTITY,
   PRICE_UNITS,
   PRODUCE_CATEGORY_OPTIONS,
   QUANTITY_UNITS,
@@ -38,6 +38,7 @@ export function ListingFormModal({
   onSubmitEdit,
 }: ListingFormModalProps) {
   const titleId = useId();
+  const { farmer } = useAuth();
   const [cropName, setCropName] = useState(initialListing?.crop_name ?? '');
   const [category, setCategory] = useState<ProduceCategory>(
     initialListing?.category ?? 'cereals'
@@ -152,8 +153,6 @@ export function ListingFormModal({
           availability_date: availabilityDate,
           description: description.trim() || undefined,
           contact_preference: contactPreference.trim() || undefined,
-          farmer_display_name: DEMO_FARMER_IDENTITY.displayName,
-          owner_key: DEMO_FARMER_IDENTITY.ownerKey,
         });
       } else if (initialListing) {
         await onSubmitEdit(initialListing.id, {
@@ -200,7 +199,7 @@ export function ListingFormModal({
               {mode === 'create' ? 'Create Produce Listing' : 'Edit Produce Listing'}
             </h2>
             <p className="text-xs text-ink-muted">
-              Publishing as {DEMO_FARMER_IDENTITY.displayName}
+              Publishing as {farmer?.full_name ?? 'Authenticated Farmer'}
             </p>
           </div>
           <button

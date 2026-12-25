@@ -1,4 +1,4 @@
-"""CRUD endpoints for Farmer Connect & Marketplace."""
+"""CRUD endpoints for Farmer Connect & Marketplace with authenticated ownership."""
 
 from typing import Literal, Optional
 
@@ -6,7 +6,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
-from app.db.database import get_db
+from app.api.deps import get_current_farmer
+from app.db.database import get_db, get_db_dialect
+from app.models.farmer import Farmer
 from app.models.marketplace import BuyerEnquiry, ProduceListing
 from app.schemas.marketplace import (
     EnquiryCreate,
@@ -24,6 +26,7 @@ router = APIRouter()
 def _to_listing_out(listing: ProduceListing, enquiry_count: int) -> ListingOut:
     return ListingOut(
         id=listing.id,
+        farmer_id=listing.farmer_id,
         crop_name=listing.crop_name,
         category=listing.category,
         variety=listing.variety,
@@ -39,7 +42,6 @@ def _to_listing_out(listing: ProduceListing, enquiry_count: int) -> ListingOut:
         description=listing.description,
         contact_preference=listing.contact_preference,
         farmer_display_name=listing.farmer_display_name,
-        owner_key=listing.owner_key,
         is_demo=listing.is_demo,
         status=listing.status,
         enquiry_count=enquiry_count,
@@ -56,13 +58,12 @@ def list_produce_listings(
     status_filter: Literal["available", "unavailable", "all"] = Query(
         default="all", alias="status"
     ),
-    owner_key: Optional[str] = Query(default=None, max_length=64),
     sort: Literal["newest", "price_asc", "price_desc", "availability"] = Query(
         default="newest"
     ),
     db: Session = Depends(get_db),
 ) -> ListingListResponse:
-    """List produce listings with search, filtering, and sorting."""
+    """Publicly list produce listings with search, filtering, and sorting."""
     query = db.query(ProduceListing)
 
     if search and search.strip():
@@ -91,9 +92,6 @@ def list_produce_listings(
     if status_filter != "all":
         query = query.filter(ProduceListing.status == status_filter)
 
-    if owner_key and owner_key.strip():
-        query = query.filter(ProduceListing.owner_key == owner_key.strip())
-
     if sort == "price_asc":
         query = query.order_by(ProduceListing.expected_price.asc())
     elif sort == "price_desc":
@@ -105,7 +103,9 @@ def list_produce_listings(
 
     rows = query.all()
     if not rows:
-        return ListingListResponse(total=0, listings=[])
+        return ListingListResponse(
+            total=0, persistence_mode=f"{get_db_dialect()}_backend", listings=[]
+        )
 
     counts = dict(
         db.query(BuyerEnquiry.listing_id, func.count(BuyerEnquiry.id))
@@ -116,6 +116,43 @@ def list_produce_listings(
 
     return ListingListResponse(
         total=len(rows),
+        persistence_mode=f"{get_db_dialect()}_backend",
+        listings=[_to_listing_out(r, counts.get(r.id, 0)) for r in rows],
+    )
+
+
+@router.get("/my-listings", response_model=ListingListResponse)
+def list_my_produce_listings(
+    status_filter: Literal["available", "unavailable", "all"] = Query(
+        default="all", alias="status"
+    ),
+    current_farmer: Farmer = Depends(get_current_farmer),
+    db: Session = Depends(get_db),
+) -> ListingListResponse:
+    """List produce listings owned by the authenticated farmer."""
+    query = db.query(ProduceListing).filter(
+        ProduceListing.farmer_id == current_farmer.id
+    )
+    if status_filter != "all":
+        query = query.filter(ProduceListing.status == status_filter)
+    rows = query.order_by(
+        ProduceListing.created_at.desc(), ProduceListing.id.desc()
+    ).all()
+
+    if not rows:
+        return ListingListResponse(
+            total=0, persistence_mode=f"{get_db_dialect()}_backend", listings=[]
+        )
+
+    counts = dict(
+        db.query(BuyerEnquiry.listing_id, func.count(BuyerEnquiry.id))
+        .filter(BuyerEnquiry.listing_id.in_([r.id for r in rows]))
+        .group_by(BuyerEnquiry.listing_id)
+        .all()
+    )
+    return ListingListResponse(
+        total=len(rows),
+        persistence_mode=f"{get_db_dialect()}_backend",
         listings=[_to_listing_out(r, counts.get(r.id, 0)) for r in rows],
     )
 
@@ -127,10 +164,12 @@ def list_produce_listings(
 )
 def create_produce_listing(
     payload: ListingCreate,
+    current_farmer: Farmer = Depends(get_current_farmer),
     db: Session = Depends(get_db),
 ) -> ListingOut:
-    """Create a new produce listing."""
+    """Create a new produce listing owned by the authenticated farmer."""
     listing = ProduceListing(
+        farmer_id=current_farmer.id,
         crop_name=payload.crop_name,
         category=payload.category,
         variety=payload.variety,
@@ -145,8 +184,8 @@ def create_produce_listing(
         availability_date=payload.availability_date,
         description=payload.description,
         contact_preference=payload.contact_preference,
-        farmer_display_name=payload.farmer_display_name,
-        owner_key=payload.owner_key,
+        farmer_display_name=current_farmer.full_name,
+        owner_key=None,
         is_demo=False,
         status="available",
     )
@@ -161,7 +200,7 @@ def get_produce_listing(
     listing_id: int,
     db: Session = Depends(get_db),
 ) -> ListingOut:
-    """Get full details for a single produce listing."""
+    """Get public details for a single produce listing."""
     listing = db.query(ProduceListing).filter(ProduceListing.id == listing_id).first()
     if not listing:
         raise HTTPException(
@@ -181,20 +220,20 @@ def get_produce_listing(
 def update_produce_listing(
     listing_id: int,
     payload: ListingUpdate,
-    owner_key: str = Query(..., min_length=2, max_length=64),
+    current_farmer: Farmer = Depends(get_current_farmer),
     db: Session = Depends(get_db),
 ) -> ListingOut:
-    """Update listing details or availability status (demo owner check)."""
+    """Update listing details or availability status (authenticated owner only)."""
     listing = db.query(ProduceListing).filter(ProduceListing.id == listing_id).first()
     if not listing:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Produce listing not found.",
         )
-    if listing.owner_key != owner_key.strip():
+    if listing.farmer_id != current_farmer.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only the demo owner of this listing can modify it.",
+            detail="Only the listing owner can modify this listing.",
         )
 
     updates = payload.model_dump(exclude_unset=True)
@@ -222,20 +261,20 @@ def update_produce_listing(
 )
 def delete_produce_listing(
     listing_id: int,
-    owner_key: str = Query(..., min_length=2, max_length=64),
+    current_farmer: Farmer = Depends(get_current_farmer),
     db: Session = Depends(get_db),
 ) -> None:
-    """Delete a produce listing and its associated enquiries (demo owner check)."""
+    """Delete a produce listing and its associated enquiries (authenticated owner only)."""
     listing = db.query(ProduceListing).filter(ProduceListing.id == listing_id).first()
     if not listing:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Produce listing not found.",
         )
-    if listing.owner_key != owner_key.strip():
+    if listing.farmer_id != current_farmer.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only the demo owner of this listing can delete it.",
+            detail="Only the listing owner can delete this listing.",
         )
     db.delete(listing)
     db.commit()
@@ -291,20 +330,20 @@ def submit_buyer_enquiry(
 )
 def list_owner_enquiries(
     listing_id: int,
-    owner_key: str = Query(..., min_length=2, max_length=64),
+    current_farmer: Farmer = Depends(get_current_farmer),
     db: Session = Depends(get_db),
 ) -> list[OwnerEnquiryOut]:
-    """List buyer enquiries for a listing owned by the demo farmer."""
+    """List private buyer enquiries for a listing owned by the authenticated farmer."""
     listing = db.query(ProduceListing).filter(ProduceListing.id == listing_id).first()
     if not listing:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Produce listing not found.",
         )
-    if listing.owner_key != owner_key.strip():
+    if listing.farmer_id != current_farmer.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only the demo owner can view enquiries for this listing.",
+            detail="Only the listing owner can view private enquiries for this listing.",
         )
 
     enquiries = (

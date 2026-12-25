@@ -45,12 +45,8 @@ class ListingCreate(BaseModel):
     availability_date: str = Field(..., min_length=10, max_length=20)
     description: Optional[str] = Field(default=None, max_length=1000)
     contact_preference: Optional[str] = Field(default=None, max_length=60)
-    farmer_display_name: str = Field(
-        default="Ramesh Patel (Demo Farmer)", min_length=2, max_length=100
-    )
-    owner_key: str = Field(default="demo-farmer-1", min_length=2, max_length=64)
 
-    @field_validator("crop_name", "quantity_unit", "price_unit", "village", "district", "state", "farmer_display_name", "owner_key")
+    @field_validator("crop_name", "quantity_unit", "price_unit", "village", "district", "state")
     @classmethod
     def validate_required_text(cls, v: str, info) -> str:
         return _strip_required(v, info.field_name)
@@ -103,6 +99,7 @@ class ListingUpdate(BaseModel):
 
 class ListingOut(BaseModel):
     id: int
+    farmer_id: int
     crop_name: str
     category: str
     variety: Optional[str]
@@ -118,7 +115,6 @@ class ListingOut(BaseModel):
     description: Optional[str]
     contact_preference: Optional[str]
     farmer_display_name: str
-    owner_key: str
     is_demo: bool
     status: str
     enquiry_count: int = 0
@@ -128,7 +124,7 @@ class ListingOut(BaseModel):
 
 class ListingListResponse(BaseModel):
     total: int
-    persistence_mode: Literal["sqlite_backend"] = "sqlite_backend"
+    persistence_mode: str = "database_backend"
     listings: List[ListingOut]
 
 

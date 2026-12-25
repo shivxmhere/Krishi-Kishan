@@ -15,14 +15,15 @@ import { ListingFormModal } from '@/components/marketplace/ListingFormModal';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   createListing,
   deleteListing,
   fetchListings,
+  fetchMyListings,
   updateListing,
 } from '@/services/marketplaceService';
 import {
-  DEMO_FARMER_IDENTITY,
   PRODUCE_CATEGORY_OPTIONS,
   type ListingCreatePayload,
   type ListingStatus,
@@ -40,6 +41,7 @@ interface FarmerConnectPageProps {
 type MarketplaceTab = 'browse' | 'my-listings';
 
 export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
+  const { farmer } = useAuth();
   const searchId = useId();
   const categoryId = useId();
   const locationId = useId();
@@ -78,22 +80,28 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
     setLoadError(null);
 
     try {
-      const res = await fetchListings(
-        {
-          search,
-          category,
-          location: locationFilter,
-          status: statusFilter,
-          ownerKey:
-            activeTab === 'my-listings'
-              ? DEMO_FARMER_IDENTITY.ownerKey
-              : undefined,
-          sort,
-        },
-        controller.signal
-      );
-      if (reqId !== reqSeqRef.current) return;
-      setListings(res.listings);
+      if (activeTab === 'my-listings') {
+        if (!farmer) {
+          setListings([]);
+          return;
+        }
+        const res = await fetchMyListings(statusFilter, controller.signal);
+        if (reqId !== reqSeqRef.current) return;
+        setListings(res.listings);
+      } else {
+        const res = await fetchListings(
+          {
+            search,
+            category,
+            location: locationFilter,
+            status: statusFilter,
+            sort,
+          },
+          controller.signal
+        );
+        if (reqId !== reqSeqRef.current) return;
+        setListings(res.listings);
+      }
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       if (reqId !== reqSeqRef.current) return;
@@ -107,7 +115,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
         setIsLoading(false);
       }
     }
-  }, [activeTab, search, category, locationFilter, statusFilter, sort]);
+  }, [activeTab, farmer, search, category, locationFilter, statusFilter, sort]);
 
   useEffect(() => {
     void loadMarketplaceListings();
@@ -126,7 +134,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
     listingId: number,
     payload: ListingUpdatePayload
   ) => {
-    await updateListing(listingId, DEMO_FARMER_IDENTITY.ownerKey, payload);
+    await updateListing(listingId, payload);
     setActionBanner('Listing updated successfully.');
     await loadMarketplaceListings();
   };
@@ -134,7 +142,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
   const handleToggleStatus = async (listing: ProduceListing) => {
     const nextStatus: ListingStatus =
       listing.status === 'available' ? 'unavailable' : 'available';
-    await updateListing(listing.id, DEMO_FARMER_IDENTITY.ownerKey, {
+    await updateListing(listing.id, {
       status: nextStatus,
     });
     setActionBanner(
@@ -146,7 +154,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
   };
 
   const handleDeleteListing = async (listing: ProduceListing) => {
-    await deleteListing(listing.id, DEMO_FARMER_IDENTITY.ownerKey);
+    await deleteListing(listing.id);
     setActionBanner(`${listing.crop_name} listing deleted.`);
     await loadMarketplaceListings();
   };
@@ -182,7 +190,9 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
           <span>Back to Farmer Dashboard</span>
         </Button>
 
-        <Badge tone="success">Backend SQLite Persistence · Demo Farmer Profile</Badge>
+        <Badge tone="success">
+          {farmer ? `Signed in as ${farmer.full_name}` : 'Public Browse · Sign in to Publish'}
+        </Badge>
       </div>
 
       {/* Introduction & Primary Action */}
@@ -207,13 +217,17 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
             type="button"
             variant="primary"
             size="md"
-            onClick={() =>
-              setFormModalState({ open: true, mode: 'create', listing: null })
-            }
+            onClick={() => {
+              if (!farmer) {
+                onNavigate('login');
+                return;
+              }
+              setFormModalState({ open: true, mode: 'create', listing: null });
+            }}
             className="shrink-0"
           >
             <Plus className="h-4 w-4" />
-            <span>Create Listing</span>
+            <span>{farmer ? 'Create Listing' : 'Sign In to Publish'}</span>
           </Button>
         </div>
       </Card>
@@ -243,7 +257,13 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
             type="button"
             role="tab"
             aria-selected={activeTab === 'my-listings'}
-            onClick={() => setActiveTab('my-listings')}
+            onClick={() => {
+              if (!farmer) {
+                onNavigate('login');
+                return;
+              }
+              setActiveTab('my-listings');
+            }}
             className={cn(
               'rounded-lg px-4 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer',
               activeTab === 'my-listings'
@@ -251,7 +271,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
                 : 'text-ink-secondary hover:text-ink-primary'
             )}
           >
-            My Listings ({DEMO_FARMER_IDENTITY.displayName.split(' ')[0]})
+            My Listings
           </button>
         </div>
 

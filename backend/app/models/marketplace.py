@@ -25,6 +25,12 @@ class ProduceListing(Base):
     __tablename__ = "produce_listings"
 
     id = Column(Integer, primary_key=True, index=True)
+    farmer_id = Column(
+        Integer,
+        ForeignKey("farmers.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
     crop_name = Column(String(100), nullable=False, index=True)
     category = Column(String(40), nullable=False, index=True)
     variety = Column(String(100), nullable=True)
@@ -40,7 +46,7 @@ class ProduceListing(Base):
     description = Column(Text, nullable=True)
     contact_preference = Column(String(60), nullable=True)
     farmer_display_name = Column(String(100), nullable=False)
-    owner_key = Column(String(64), nullable=False, index=True)
+    owner_key = Column(String(64), nullable=True, index=True)
     is_demo = Column(Boolean, nullable=False, default=False)
     status = Column(String(20), nullable=False, default="available", index=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=_utc_now)
@@ -48,6 +54,7 @@ class ProduceListing(Base):
         DateTime(timezone=True), nullable=False, default=_utc_now, onupdate=_utc_now
     )
 
+    farmer = relationship("Farmer", back_populates="listings")
     enquiries = relationship(
         "BuyerEnquiry",
         back_populates="listing",

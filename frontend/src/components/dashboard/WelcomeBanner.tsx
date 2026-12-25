@@ -1,6 +1,12 @@
-import { MapPin, Sun } from 'lucide-react';
+import { LogIn, MapPin, Sun, UserPlus } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
-import { DEMO_FARMER_PROFILE } from '@/data/dashboardDemoData';
+import { Button } from '@/components/ui/Button';
+import { useAuth } from '@/contexts/AuthContext';
+import type { RouteId } from '@/types/navigation';
+
+interface WelcomeBannerProps {
+  onNavigate: (route: RouteId) => void;
+}
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -9,8 +15,14 @@ function getGreeting(): string {
   return 'Good Evening';
 }
 
-export function WelcomeBanner() {
+export function WelcomeBanner({ onNavigate }: WelcomeBannerProps) {
+  const { farmer } = useAuth();
   const greeting = getGreeting();
+
+  const locationText = farmer
+    ? [farmer.village, farmer.district, farmer.state].filter(Boolean).join(', ') ||
+      'Location not set'
+    : 'Smart Farming Companion';
 
   return (
     <section
@@ -22,21 +34,47 @@ export function WelcomeBanner() {
           <div className="flex flex-wrap items-center gap-2">
             <Badge className="bg-white/12 text-agri-100 border-white/15">
               <Sun className="h-3 w-3 text-amber-300" />
-              <span>{DEMO_FARMER_PROFILE.primarySeason}</span>
+              <span>{farmer ? 'Authenticated Account' : 'Krishi-Kishan'}</span>
             </Badge>
             <span className="inline-flex items-center gap-1 text-xs text-agri-100/90">
               <MapPin className="h-3.5 w-3.5 text-agri-400" />
-              <span>{DEMO_FARMER_PROFILE.location} (Demo Profile)</span>
+              <span>{locationText}</span>
             </span>
           </div>
 
           <h2 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-white">
-            {greeting}, {DEMO_FARMER_PROFILE.name}
+            {farmer ? `${greeting}, ${farmer.full_name}` : `${greeting}, Farmer`}
           </h2>
 
           <p className="text-sm text-agri-100/90 leading-relaxed">
-            {DEMO_FARMER_PROFILE.greetingNote}
+            {farmer
+              ? 'Manage your farm plots, track your crops, check live weather, and publish produce listings from your dashboard.'
+              : 'Sign in or create a farmer account to save your farms, crop records, and marketplace listings—or explore Weather, Crop Doctor, and Krishi AI right away.'}
           </p>
+
+          {!farmer && (
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => onNavigate('login')}
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                <span>Sign In</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onNavigate('register')}
+                className="border-white/30 bg-white/10 text-white hover:bg-white/20"
+              >
+                <UserPlus className="h-3.5 w-3.5" />
+                <span>Create Account</span>
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* Clean Agricultural Field Illustration */}
@@ -83,7 +121,6 @@ export function WelcomeBanner() {
               fill="url(#hillFront)"
             />
 
-            {/* Stylized Wheat / Sprout Stalks */}
             <g stroke="#dcfce7" strokeWidth="1.8" strokeLinecap="round" fill="none">
               <path d="M46 106 L46 78" />
               <path d="M46 92 Q39 86 38 80" />

@@ -14,11 +14,6 @@ export type MarketplaceSort =
   | 'price_desc'
   | 'availability';
 
-export const DEMO_FARMER_IDENTITY = {
-  ownerKey: 'demo-farmer-1',
-  displayName: 'Ramesh Patel (Demo Farmer)',
-} as const;
-
 export const PRODUCE_CATEGORY_OPTIONS: Array<{
   value: ProduceCategory;
   label: string;
@@ -42,6 +37,7 @@ export const PRICE_UNITS = [
 
 export interface ProduceListing {
   id: number;
+  farmer_id: number;
   crop_name: string;
   category: ProduceCategory;
   variety: string | null;
@@ -57,7 +53,6 @@ export interface ProduceListing {
   description: string | null;
   contact_preference: string | null;
   farmer_display_name: string;
-  owner_key: string;
   is_demo: boolean;
   status: ListingStatus;
   enquiry_count: number;
@@ -67,7 +62,7 @@ export interface ProduceListing {
 
 export interface ListingListResponse {
   total: number;
-  persistence_mode: 'sqlite_backend';
+  persistence_mode: string;
   listings: ProduceListing[];
 }
 
@@ -86,8 +81,6 @@ export interface ListingCreatePayload {
   availability_date: string;
   description?: string;
   contact_preference?: string;
-  farmer_display_name: string;
-  owner_key: string;
 }
 
 export interface ListingUpdatePayload {
