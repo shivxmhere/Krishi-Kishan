@@ -114,8 +114,9 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
 
       if (response.status === 'unavailable') {
         setProviderError(
-          response.message ||
-            'AI service is currently unavailable. Please check backend configuration.'
+          response.reason
+            ? t(`ai.reason.${response.reason}`)
+            : response.message || t('ai.reason.provider_error')
         );
         return;
       }
@@ -124,9 +125,9 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       setProviderError(
-        err instanceof Error
+        err instanceof Error && language === 'en'
           ? err.message
-          : 'Unable to complete AI crop analysis.'
+          : t('ai.reason.network_error')
       );
     } finally {
       setIsAnalysing(false);

@@ -119,9 +119,9 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
       );
       if (res.status === 'unavailable' || !res.direct_answer) {
         setProviderError({
-          message:
-            res.message ||
-            'AI provider is currently unavailable. Check backend GROQ_API_KEY configuration.',
+          message: res.reason
+            ? t(`ai.reason.${res.reason}`)
+            : res.message || t('ai.reason.provider_error'),
           lastQuestion: trimmed,
         });
         return;
@@ -148,9 +148,9 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       setProviderError({
         message:
-          err instanceof Error
+          err instanceof Error && language === 'en'
             ? err.message
-            : 'Unable to reach Krishi AI backend.',
+            : t('ai.reason.network_error'),
         lastQuestion: trimmed,
       });
     } finally {

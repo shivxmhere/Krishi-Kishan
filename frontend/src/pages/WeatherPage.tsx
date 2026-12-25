@@ -90,9 +90,9 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       if (reqId !== forecastRequestSeq.current) return;
       const message =
-        err instanceof Error
+        err instanceof Error && language === 'en'
           ? err.message
-          : 'Unable to retrieve weather forecast right now.';
+          : t('weather.fetchFailed');
       setWeatherError(message);
       setWeather(null);
     } finally {
@@ -106,7 +106,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
     event.preventDefault();
     const trimmed = searchQuery.trim();
     if (trimmed.length < 2) {
-      setSearchError('Enter at least 2 characters (village, town, district, or city).');
+      setSearchError(t('weather.errMinChars'));
       return;
     }
 
@@ -129,7 +129,9 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
       if (reqId !== searchRequestSeq.current) return;
       setSearchResults([]);
       setSearchError(
-        err instanceof Error ? err.message : 'Location search failed.'
+        err instanceof Error && language === 'en'
+          ? err.message
+          : t('weather.fetchFailed')
       );
     } finally {
       if (reqId === searchRequestSeq.current) {
@@ -148,9 +150,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
 
   const handleUseMyLocation = () => {
     if (!('geolocation' in navigator)) {
-      setLocationError(
-        'Browser geolocation is not supported on this device. Please search your location instead.'
-      );
+      setLocationError(t('profile.geoUnsupported'));
       return;
     }
 
@@ -177,24 +177,16 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
         setIsLocating(false);
         switch (geoError.code) {
           case geoError.PERMISSION_DENIED:
-            setLocationError(
-              'Location permission was denied. Allow location access in your browser or search your village/district above.'
-            );
+            setLocationError(t('profile.geoDenied'));
             break;
           case geoError.POSITION_UNAVAILABLE:
-            setLocationError(
-              'Your current position is unavailable right now. Please search your location manually.'
-            );
+            setLocationError(t('profile.geoUnavailable'));
             break;
           case geoError.TIMEOUT:
-            setLocationError(
-              'Location request timed out. Please try again or search your location manually.'
-            );
+            setLocationError(t('profile.geoTimeout'));
             break;
           default:
-            setLocationError(
-              'Unable to detect your location. Please search your location manually.'
-            );
+            setLocationError(t('profile.geoUnavailable'));
         }
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
@@ -328,13 +320,12 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
           <div className="space-y-2">
             {searchResults.length === 0 ? (
               <p className="text-xs text-ink-muted rounded-xl bg-surface-muted px-3.5 py-2.5">
-                No matching locations found for &ldquo;{searchQuery.trim()}&rdquo;. Try
-                a nearby town or district name.
+                {t('weather.noResults', { query: searchQuery.trim() })}
               </p>
             ) : (
               <div className="space-y-1.5">
                 <p className="text-xs font-medium text-ink-muted">
-                  Select a matching location:
+                  {t('weather.selectLocation')}
                 </p>
                 <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {searchResults.map((loc) => (
@@ -445,7 +436,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
                       {weather.current.temperatureC.toFixed(1)}°C
                     </p>
                     <p className="text-sm text-agri-100">
-                      {weather.current.conditionLabel} · Feels like{' '}
+                      {weather.current.conditionLabel} · {t('dashboard.feelsLike')}{' '}
                       {weather.current.apparentTemperatureC.toFixed(1)}°C
                     </p>
                   </div>
@@ -456,10 +447,10 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
                 {todaySummary && (
                   <div className="flex flex-wrap items-center gap-3">
                     <span>
-                      High: <strong className="text-white">{todaySummary.tempMaxC.toFixed(1)}°C</strong>
+                      {t('weather.highLabel')} <strong className="text-white">{todaySummary.tempMaxC.toFixed(1)}°C</strong>
                     </span>
                     <span>
-                      Low: <strong className="text-white">{todaySummary.tempMinC.toFixed(1)}°C</strong>
+                      {t('weather.lowLabel')} <strong className="text-white">{todaySummary.tempMinC.toFixed(1)}°C</strong>
                     </span>
                   </div>
                 )}
@@ -479,16 +470,16 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
 
                 <div className="flex items-center gap-2 pt-1">
                   <span>
-                    Timezone: {weather.timezone} ({weather.timezoneAbbreviation})
+                    {t('weather.timezoneLabel')} {weather.timezone} ({weather.timezoneAbbreviation})
                   </span>
                   <button
                     type="button"
                     onClick={() => void loadForecastForLocation(selectedLocation)}
-                    aria-label="Refresh weather forecast"
+                    aria-label={t('weather.refreshBtn')}
                     className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1 text-white hover:bg-white/20 transition-colors cursor-pointer"
                   >
                     <RefreshCw className="h-3 w-3" />
-                    <span>Refresh</span>
+                    <span>{t('weather.refreshBtn')}</span>
                   </button>
                 </div>
               </div>
@@ -567,7 +558,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
                   )}
                 >
                   <p className="text-[11px] font-medium text-ink-muted">
-                    {index === 0 ? 'Now' : hour.label}
+                    {index === 0 ? t('weather.nowLabel') : hour.label}
                   </p>
                   <div className="flex justify-center">
                     <WeatherIcon kind={hour.icon} className="h-5 w-5" />

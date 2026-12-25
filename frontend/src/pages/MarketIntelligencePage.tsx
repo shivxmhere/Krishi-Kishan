@@ -123,9 +123,9 @@ export function MarketIntelligencePage({
         if (err instanceof DOMException && err.name === 'AbortError') return;
         if (reqId !== reqSeqRef.current) return;
         setRequestError(
-          err instanceof Error
+          err instanceof Error && language === 'en'
             ? err.message
-            : 'Unable to reach Market Intelligence backend.'
+            : t('market.networkError')
         );
       } finally {
         if (reqId === reqSeqRef.current) {
@@ -387,7 +387,9 @@ export function MarketIntelligencePage({
                 {t('market.unavailableTitle')}
               </h3>
               <p className="text-sm text-amber-900 leading-relaxed">
-                {response.message}
+                {response.reason
+                  ? t(`market.reason.${response.reason}`)
+                  : response.message}
               </p>
               <p className="text-xs text-amber-800">
                 {t('market.noFabricated')}
@@ -451,10 +453,10 @@ export function MarketIntelligencePage({
             {records.length === 0 ? (
               <div className="rounded-xl bg-surface-muted/60 p-6 text-center space-y-2">
                 <p className="text-sm font-medium text-ink-primary">
-                  No mandi records found for these filters
+                  {t('market.noRecordsTitle')}
                 </p>
                 <p className="text-xs text-ink-muted">
-                  Try broadening your commodity, state, district, or arrival date filter.
+                  {t('market.noRecordsDesc')}
                 </p>
               </div>
             ) : (
@@ -464,12 +466,12 @@ export function MarketIntelligencePage({
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
                       <tr className="border-b border-border-subtle text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                        <th className="py-2.5 pr-3">Commodity / Variety</th>
-                        <th className="py-2.5 px-3">Mandi / District / State</th>
-                        <th className="py-2.5 px-3">Arrival Date</th>
-                        <th className="py-2.5 px-3 text-right">Min</th>
-                        <th className="py-2.5 px-3 text-right">Max</th>
-                        <th className="py-2.5 pl-3 text-right">Modal (₹/qtl)</th>
+                        <th className="py-2.5 pr-3">{t('market.colCommodity')}</th>
+                        <th className="py-2.5 px-3">{t('market.colMandi')}</th>
+                        <th className="py-2.5 px-3">{t('market.colDate')}</th>
+                        <th className="py-2.5 px-3 text-right">{t('market.colMin')}</th>
+                        <th className="py-2.5 px-3 text-right">{t('market.colMax')}</th>
+                        <th className="py-2.5 pl-3 text-right">{t('market.colModal')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border-subtle">
@@ -534,20 +536,20 @@ export function MarketIntelligencePage({
                       </p>
                       <div className="grid grid-cols-3 gap-2 rounded-lg bg-surface-muted/70 p-2 text-center text-xs">
                         <div>
-                          <span className="block text-[10px] text-ink-muted">Min</span>
+                          <span className="block text-[10px] text-ink-muted">{t('market.colMin')}</span>
                           <span className="font-medium text-ink-primary">
                             {formatInr(rec.min_price)}
                           </span>
                         </div>
                         <div>
-                          <span className="block text-[10px] text-ink-muted">Max</span>
+                          <span className="block text-[10px] text-ink-muted">{t('market.colMax')}</span>
                           <span className="font-medium text-ink-primary">
                             {formatInr(rec.max_price)}
                           </span>
                         </div>
                         <div>
                           <span className="block text-[10px] text-ink-muted">
-                            Modal (₹/qtl)
+                            {t('market.colModal')}
                           </span>
                           <span className="font-bold text-forest-900">
                             {formatInr(rec.modal_price)}
@@ -569,11 +571,14 @@ export function MarketIntelligencePage({
                       onClick={() => void loadPrices(Math.max(0, offset - PAGE_LIMIT))}
                     >
                       <ChevronLeft className="h-4 w-4" />
-                      <span>Previous</span>
+                      <span>{t('market.prev')}</span>
                     </Button>
                     <span className="text-xs text-ink-muted">
-                      Showing {offset + 1}–{Math.min(offset + records.length, response.total)} of{' '}
-                      {response.total}
+                      {t('market.showingRange', {
+                        start: offset + 1,
+                        end: Math.min(offset + records.length, response.total),
+                        total: response.total,
+                      })}
                     </span>
                     <Button
                       type="button"
@@ -582,7 +587,7 @@ export function MarketIntelligencePage({
                       disabled={offset + records.length >= response.total || isLoading}
                       onClick={() => void loadPrices(offset + PAGE_LIMIT)}
                     >
-                      <span>Next</span>
+                      <span>{t('market.next')}</span>
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
@@ -605,9 +610,11 @@ export function MarketIntelligencePage({
               {comparableGroup ? (
                 <div className="space-y-2.5">
                   <p className="text-xs text-ink-muted">
-                    Comparing <strong className="text-ink-primary">{comparableGroup.commodity}</strong>{' '}
-                    modal prices on <strong className="text-ink-primary">{comparableGroup.arrivalDate}</strong>{' '}
-                    ({comparableGroup.unit}):
+                    {t('market.comparingLabel', {
+                      commodity: comparableGroup.commodity,
+                      date: comparableGroup.arrivalDate,
+                      unit: comparableGroup.unit,
+                    })}
                   </p>
                   <ul className="space-y-2">
                     {comparableGroup.records.slice(0, 6).map((item, idx) => {
@@ -630,7 +637,9 @@ export function MarketIntelligencePage({
                               {formatInr(item.modal_price)}
                             </p>
                             <p className="text-[11px] text-ink-muted">
-                              {diff > 0 ? `+${formatInr(diff)} vs lowest` : 'Lowest in group'}
+                              {diff > 0
+                                ? t('market.vsLowest', { diff: formatInr(diff) })
+                                : t('market.lowestInGroup')}
                             </p>
                           </div>
                         </li>
@@ -640,8 +649,7 @@ export function MarketIntelligencePage({
                 </div>
               ) : (
                 <p className="text-xs text-ink-secondary leading-relaxed">
-                  At least two mandis with the same commodity, unit, and arrival date
-                  are needed to compare modal prices side by side.
+                  {t('market.needTwoMandis')}
                 </p>
               )}
             </Card>
@@ -693,7 +701,7 @@ export function MarketIntelligencePage({
               </h3>
             </div>
             <p className="text-xs text-ink-secondary leading-relaxed">
-              {response.historical_note}
+              {t('market.historicalNote')}
             </p>
           </Card>
         </div>
@@ -703,7 +711,7 @@ export function MarketIntelligencePage({
       {response && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted px-1">
           <div className="flex items-center gap-3">
-            <span>Source: {response.source_name}</span>
+            <span>{t('market.sourceLabel')} {response.source_name}</span>
             <a
               href={response.official_portal_url}
               target="_blank"
@@ -715,7 +723,7 @@ export function MarketIntelligencePage({
             </a>
           </div>
           <span>
-            Retrieved at:{' '}
+            {t('market.retrievedAt')}{' '}
             {new Date(response.retrieved_at).toLocaleTimeString([], {
               hour: '2-digit',
               minute: '2-digit',

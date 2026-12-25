@@ -301,10 +301,12 @@ export function ProfileAndFarmsPage({
       });
       setFarmerProfile(updated);
       setDetectedCandidate(null);
-      setProfileMsg('Confirmed detected location saved to your profile.');
+      setProfileMsg(t('profile.detectedSavedMsg'));
     } catch (err) {
       setProfileErr(
-        err instanceof Error ? err.message : 'Failed to save detected location.'
+        err instanceof Error && preferredLanguage === 'en'
+          ? err.message
+          : t('profile.errSaveLocation')
       );
     } finally {
       setProfileSaving(false);
@@ -314,7 +316,7 @@ export function ProfileAndFarmsPage({
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (fullName.trim().length < 2) {
-      setProfileErr('Full name must be at least 2 characters.');
+      setProfileErr(t('auth.errNameMin'));
       return;
     }
     setProfileMsg(null);
@@ -333,10 +335,12 @@ export function ProfileAndFarmsPage({
         location_source: 'manual',
       });
       setFarmerProfile(updated);
-      setProfileMsg('Profile and manual location saved.');
+      setProfileMsg(t('profile.savedMsg'));
     } catch (err) {
       setProfileErr(
-        err instanceof Error ? err.message : 'Failed to update profile.'
+        err instanceof Error && preferredLanguage === 'en'
+          ? err.message
+          : t('profile.errUpdateProfile')
       );
     } finally {
       setProfileSaving(false);
@@ -355,10 +359,12 @@ export function ProfileAndFarmsPage({
         location_source: 'manual',
       });
       setFarmerProfile(updated);
-      setProfileMsg('Saved GPS coordinates cleared.');
+      setProfileMsg(t('profile.coordsClearedMsg'));
     } catch (err) {
       setProfileErr(
-        err instanceof Error ? err.message : 'Failed to clear coordinates.'
+        err instanceof Error && preferredLanguage === 'en'
+          ? err.message
+          : t('profile.errClearCoords')
       );
     } finally {
       setProfileSaving(false);
@@ -391,9 +397,7 @@ export function ProfileAndFarmsPage({
       !Number.isFinite(areaNum) ||
       areaNum <= 0
     ) {
-      setFarmsError(
-        'Please fill farm name, village, district, state, and a positive area.'
-      );
+      setFarmsError(t('profile.errFarmFields'));
       return;
     }
     setFarmsError(null);
@@ -419,7 +423,11 @@ export function ProfileAndFarmsPage({
       setShowAddFarm(false);
       await loadFarms();
     } catch (err) {
-      setFarmsError(err instanceof Error ? err.message : 'Failed to create farm.');
+      setFarmsError(
+        err instanceof Error && preferredLanguage === 'en'
+          ? err.message
+          : t('profile.errCreateFarm')
+      );
     } finally {
       setSavingFarm(false);
     }
@@ -434,7 +442,7 @@ export function ProfileAndFarmsPage({
   const handleAddCrop = async (e: React.FormEvent, farmId: number) => {
     e.preventDefault();
     if (cropName.trim().length < 2) {
-      setFarmsError('Crop name must be at least 2 characters.');
+      setFarmsError(t('profile.errCropName'));
       return;
     }
     setFarmsError(null);
@@ -453,7 +461,11 @@ export function ProfileAndFarmsPage({
       setAddingCropFarmId(null);
       await loadFarms();
     } catch (err) {
-      setFarmsError(err instanceof Error ? err.message : 'Failed to add crop.');
+      setFarmsError(
+        err instanceof Error && preferredLanguage === 'en'
+          ? err.message
+          : t('profile.errAddCrop')
+      );
     } finally {
       setSavingCrop(false);
     }
