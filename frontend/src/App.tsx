@@ -5,6 +5,7 @@ import { CropDoctorPage } from '@/pages/CropDoctorPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { KrishiAiPage } from '@/pages/KrishiAiPage';
 import { ModulePlaceholderPage } from '@/pages/ModulePlaceholderPage';
+import { WeatherPage } from '@/pages/WeatherPage';
 import type { RouteId } from '@/types/navigation';
 
 export function App() {
@@ -18,9 +19,10 @@ export function App() {
         return <CropDoctorPage onNavigate={setActiveRoute} />;
       case 'krishi-ai':
         return <KrishiAiPage onNavigate={setActiveRoute} />;
+      case 'weather':
+        return <WeatherPage onNavigate={setActiveRoute} />;
       case 'architecture':
         return <ArchitecturePage />;
-      case 'weather':
       case 'market':
       case 'farmer-connect':
         return (

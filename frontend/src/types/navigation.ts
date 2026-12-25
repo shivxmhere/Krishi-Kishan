@@ -32,7 +32,7 @@ export const ROUTE_META: Record<RouteId, RouteMeta> = {
   weather: {
     id: 'weather',
     title: 'Weather Intelligence',
-    subtitle: 'Hyper-local forecasts & spray windows (Coming Soon)',
+    subtitle: 'Live Open-Meteo forecasts & farming insights',
   },
   market: {
     id: 'market',
