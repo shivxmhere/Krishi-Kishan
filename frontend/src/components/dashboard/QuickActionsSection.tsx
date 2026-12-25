@@ -8,6 +8,8 @@ import {
   Users,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
+import type { TranslationKey } from '@/i18n/en';
+import { useLanguage } from '@/i18n/LanguageContext';
 import type { RouteId } from '@/types/navigation';
 
 interface QuickActionsSectionProps {
@@ -15,9 +17,9 @@ interface QuickActionsSectionProps {
 }
 
 interface QuickActionItem {
-  id: Exclude<RouteId, 'dashboard' | 'architecture'>;
-  title: string;
-  description: string;
+  id: 'crop-doctor' | 'krishi-ai' | 'weather' | 'market' | 'farmer-connect';
+  titleKey: TranslationKey;
+  descKey: TranslationKey;
   icon: React.ComponentType<{ className?: string }>;
   accentClass: string;
 }
@@ -25,54 +27,54 @@ interface QuickActionItem {
 const QUICK_ACTIONS: QuickActionItem[] = [
   {
     id: 'crop-doctor',
-    title: 'AI Crop Doctor',
-    description: 'Check leaf photos & symptoms',
+    titleKey: 'nav.cropDoctor',
+    descKey: 'dashboard.qa.cropDoctorDesc',
     icon: Stethoscope,
     accentClass: 'bg-agri-50 text-forest-800',
   },
   {
     id: 'krishi-ai',
-    title: 'Ask Krishi AI',
-    description: 'Ask farming & crop questions',
+    titleKey: 'nav.krishiAi',
+    descKey: 'dashboard.qa.krishiAiDesc',
     icon: Bot,
     accentClass: 'bg-emerald-50 text-emerald-800',
   },
   {
     id: 'weather',
-    title: 'Weather',
-    description: 'Live forecast & spray window',
+    titleKey: 'nav.weather',
+    descKey: 'dashboard.qa.weatherDesc',
     icon: CloudSun,
     accentClass: 'bg-amber-50 text-amber-800',
   },
   {
     id: 'market',
-    title: 'Market Intelligence',
-    description: 'Daily AGMARKNET mandi rates',
+    titleKey: 'nav.market',
+    descKey: 'dashboard.qa.marketDesc',
     icon: TrendingUp,
     accentClass: 'bg-sky-50 text-sky-800',
   },
   {
     id: 'farmer-connect',
-    title: 'Farmer Connect',
-    description: 'Sell produce & view enquiries',
+    titleKey: 'nav.farmerConnect',
+    descKey: 'dashboard.qa.farmerConnectDesc',
     icon: Users,
     accentClass: 'bg-stone-100 text-stone-800',
   },
 ];
 
 export function QuickActionsSection({ onNavigate }: QuickActionsSectionProps) {
+  const { t } = useLanguage();
+
   return (
     <Card className="h-full flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h2 className="font-display text-lg font-semibold text-ink-primary">
-              Quick Actions
-            </h2>
-            <p className="mt-0.5 text-xs text-ink-muted">
-              Jump directly to core Krishi-Kishan modules
-            </p>
-          </div>
+        <div>
+          <h2 className="font-display text-lg font-semibold text-ink-primary">
+            {t('dashboard.quickActionsTitle')}
+          </h2>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            {t('dashboard.quickActionsSubtitle')}
+          </p>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -93,10 +95,10 @@ export function QuickActionsSection({ onNavigate }: QuickActionsSectionProps) {
                   </div>
                   <div className="min-w-0">
                     <p className="font-display text-sm font-semibold text-ink-primary truncate">
-                      {action.title}
+                      {t(action.titleKey)}
                     </p>
                     <p className="text-xs text-ink-muted truncate">
-                      {action.description}
+                      {t(action.descKey)}
                     </p>
                   </div>
                 </div>

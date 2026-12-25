@@ -13,6 +13,9 @@ AIServiceReason = Literal[
 ]
 
 
+SupportedAILanguage = Literal["en", "hi"]
+
+
 class ChatHistoryMessage(BaseModel):
     role: Literal["user", "assistant"]
     content: str = Field(..., min_length=1, max_length=1200)
@@ -29,6 +32,7 @@ class ChatHistoryMessage(BaseModel):
 class AIChatRequest(BaseModel):
     message: str = Field(..., min_length=2, max_length=600)
     history: List[ChatHistoryMessage] = Field(default_factory=list, max_length=12)
+    language: SupportedAILanguage = "en"
 
     @field_validator("message")
     @classmethod

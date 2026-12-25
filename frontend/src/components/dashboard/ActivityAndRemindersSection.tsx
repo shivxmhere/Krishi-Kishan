@@ -14,9 +14,11 @@ import {
   INITIAL_DEMO_REMINDERS,
   type ReminderDemoItem,
 } from '@/data/dashboardDemoData';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { cn } from '@/utils/cn';
 
 export function ActivityAndRemindersSection() {
+  const { language, t } = useLanguage();
   const [reminders, setReminders] = useState<ReminderDemoItem[]>(
     INITIAL_DEMO_REMINDERS
   );
@@ -40,10 +42,10 @@ export function ActivityAndRemindersSection() {
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-agri-600" />
             <h2 className="font-display text-base font-semibold text-ink-primary">
-              Recent Activity
+              {t('dashboard.recentActivity')}
             </h2>
           </div>
-          <Badge tone="neutral">Demo</Badge>
+          <Badge tone="neutral">{t('dashboard.demoBadge')}</Badge>
         </div>
 
         <ul className="mt-4 space-y-3">
@@ -58,10 +60,11 @@ export function ActivityAndRemindersSection() {
               />
               <div className="min-w-0">
                 <p className="text-sm font-medium text-ink-primary">
-                  {activity.title}
+                  {language === 'hi' ? activity.titleHi : activity.title}
                 </p>
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  {activity.plot} · {activity.timestamp}
+                  {language === 'hi' ? activity.plotHi : activity.plot} ·{' '}
+                  {language === 'hi' ? activity.timestampHi : activity.timestamp}
                 </p>
               </div>
             </li>
@@ -75,10 +78,10 @@ export function ActivityAndRemindersSection() {
           <div className="flex items-center gap-2">
             <ClipboardList className="h-4 w-4 text-agri-600" />
             <h2 className="font-display text-base font-semibold text-ink-primary">
-              Farming Reminders
+              {t('dashboard.reminders')}
             </h2>
           </div>
-          <Badge tone="neutral">Interactive Demo</Badge>
+          <Badge tone="neutral">{t('dashboard.interactiveDemo')}</Badge>
         </div>
 
         <ul className="mt-4 space-y-2.5">
@@ -107,13 +110,20 @@ export function ActivityAndRemindersSection() {
                       reminder.completed && 'line-through text-ink-muted'
                     )}
                   >
-                    {reminder.title}
+                    {language === 'hi' ? reminder.titleHi : reminder.title}
                   </p>
                   <div className="mt-1 flex items-center gap-2 text-xs text-ink-muted">
-                    <span>Due: {reminder.dueLabel}</span>
+                    <span>
+                      {t('dashboard.dueLabel', {
+                        due:
+                          language === 'hi'
+                            ? reminder.dueLabelHi
+                            : reminder.dueLabel,
+                      })}
+                    </span>
                     {reminder.priority === 'High' && !reminder.completed && (
                       <span className="font-semibold text-amber-700">
-                        · Priority
+                        · {t('dashboard.priority')}
                       </span>
                     )}
                   </div>
@@ -130,10 +140,10 @@ export function ActivityAndRemindersSection() {
           <div className="flex items-center gap-2">
             <Lightbulb className="h-4 w-4 text-harvest-gold" />
             <h2 className="font-display text-base font-semibold text-ink-primary">
-              Farming Insights
+              {t('dashboard.insights')}
             </h2>
           </div>
-          <Badge tone="success">Rabi Guide</Badge>
+          <Badge tone="success">{t('dashboard.rabiGuide')}</Badge>
         </div>
 
         <div className="mt-4 space-y-3">
@@ -143,13 +153,13 @@ export function ActivityAndRemindersSection() {
               className="rounded-xl border border-border-subtle bg-agri-50/40 p-3.5"
             >
               <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-forest-800">
-                {insight.tag}
+                {language === 'hi' ? insight.tagHi : insight.tag}
               </span>
               <h3 className="mt-1 font-display text-sm font-semibold text-ink-primary">
-                {insight.title}
+                {language === 'hi' ? insight.titleHi : insight.title}
               </h3>
               <p className="mt-1 text-xs text-ink-secondary leading-relaxed">
-                {insight.summary}
+                {language === 'hi' ? insight.summaryHi : insight.summary}
               </p>
             </div>
           ))}

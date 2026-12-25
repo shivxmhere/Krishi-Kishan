@@ -35,8 +35,22 @@ def _as_string_list(value: Any, max_items: int = 5) -> List[str]:
 
 async def generate_krishi_chat_reply(request: AIChatRequest) -> AIChatResponse:
     """Generate a structured agricultural chat response using Groq text model."""
+    language_instruction = (
+        "Response language preference: HINDI in Devanagari script. "
+        "Write ALL JSON string values in clear, natural Hindi using Devanagari script only, "
+        "never Romanized Hinglish or English, even if the user wrote in Hinglish or English, "
+        "unless the user explicitly asks to reply in English. Keep all JSON keys in English."
+        if request.language == "hi"
+        else "Response language preference: ENGLISH. "
+        "Write all JSON string values in clear, simple English, even if the user wrote in Hindi or Hinglish, "
+        "unless the user explicitly asks to reply in Hindi. Keep all JSON keys in English."
+    )
+
     messages: List[Dict[str, Any]] = [
-        {"role": "system", "content": KRISHI_CHAT_SYSTEM_PROMPT}
+        {
+            "role": "system",
+            "content": f"{KRISHI_CHAT_SYSTEM_PROMPT}\n\n{language_instruction}",
+        }
     ]
 
     for item in request.history[-10:]:
@@ -48,7 +62,7 @@ async def generate_krishi_chat_reply(request: AIChatRequest) -> AIChatResponse:
         model=settings.GROQ_TEXT_MODEL,
         messages=messages,
         temperature=0.3,
-        max_tokens=800,
+        max_tokens=1400,
         expect_json=True,
     )
 

@@ -32,6 +32,7 @@ import {
   type ProduceListing,
 } from '@/types/marketplace';
 import type { RouteId } from '@/types/navigation';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { cn } from '@/utils/cn';
 
 interface FarmerConnectPageProps {
@@ -42,6 +43,8 @@ type MarketplaceTab = 'browse' | 'my-listings';
 
 export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
   const { farmer } = useAuth();
+  const { language, t } = useLanguage();
+  const isHi = language === 'hi';
   const searchId = useId();
   const categoryId = useId();
   const locationId = useId();
@@ -126,7 +129,11 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
 
   const handleCreateSubmit = async (payload: ListingCreatePayload) => {
     await createListing(payload);
-    setActionBanner('Produce listing published to the backend database.');
+    setActionBanner(
+      isHi
+        ? 'उपज लिस्टिंग डेटाबेस में प्रकाशित हो गई है।'
+        : 'Produce listing published to the backend database.'
+    );
     await loadMarketplaceListings();
   };
 
@@ -135,7 +142,9 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
     payload: ListingUpdatePayload
   ) => {
     await updateListing(listingId, payload);
-    setActionBanner('Listing updated successfully.');
+    setActionBanner(
+      isHi ? 'लिस्टिंग सफलतापूर्वक अपडेट हुई।' : 'Listing updated successfully.'
+    );
     await loadMarketplaceListings();
   };
 
@@ -147,15 +156,23 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
     });
     setActionBanner(
       nextStatus === 'available'
-        ? `${listing.crop_name} listing reactivated.`
-        : `${listing.crop_name} listing marked as unavailable.`
+        ? isHi
+          ? `${listing.crop_name} लिस्टिंग फिर से सक्रिय की गई।`
+          : `${listing.crop_name} listing reactivated.`
+        : isHi
+          ? `${listing.crop_name} लिस्टिंग अनुपलब्ध चिह्नित की गई।`
+          : `${listing.crop_name} listing marked as unavailable.`
     );
     await loadMarketplaceListings();
   };
 
   const handleDeleteListing = async (listing: ProduceListing) => {
     await deleteListing(listing.id);
-    setActionBanner(`${listing.crop_name} listing deleted.`);
+    setActionBanner(
+      isHi
+        ? `${listing.crop_name} लिस्टिंग हटाई गई।`
+        : `${listing.crop_name} listing deleted.`
+    );
     await loadMarketplaceListings();
   };
 
@@ -187,11 +204,17 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
           className="-ml-2"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Farmer Dashboard</span>
+          <span>{t('common.backToDashboard')}</span>
         </Button>
 
         <Badge tone="success">
-          {farmer ? `Signed in as ${farmer.full_name}` : 'Public Browse · Sign in to Publish'}
+          {farmer
+            ? isHi
+              ? `लॉगिन: ${farmer.full_name}`
+              : `Signed in as ${farmer.full_name}`
+            : isHi
+              ? 'सार्वजनिक ब्राउज़ · प्रकाशित करने हेतु साइन इन करें'
+              : 'Public Browse · Sign in to Publish'}
         </Badge>
       </div>
 
@@ -204,12 +227,11 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
                 <Users className="h-4 w-4" />
               </div>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-ink-primary">
-                Farmer Connect
+                {t('marketplace.title')}
               </h2>
             </div>
             <p className="text-sm text-ink-secondary leading-relaxed">
-              Publish available harvest produce, browse local farm listings, and submit
-              buyer enquiries stored in the Krishi-Kishan backend database.
+              {t('marketplace.intro')}
             </p>
           </div>
 
@@ -227,7 +249,9 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
             className="shrink-0"
           >
             <Plus className="h-4 w-4" />
-            <span>{farmer ? 'Create Listing' : 'Sign In to Publish'}</span>
+            <span>
+              {farmer ? t('marketplace.createListing') : t('marketplace.signInPublish')}
+            </span>
           </Button>
         </div>
       </Card>
@@ -236,7 +260,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
-          aria-label="Marketplace sections"
+          aria-label={t('marketplace.title')}
           className="inline-flex rounded-xl border border-border-subtle bg-surface p-1"
         >
           <button
@@ -251,7 +275,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
                 : 'text-ink-secondary hover:text-ink-primary'
             )}
           >
-            Browse Marketplace
+            {t('marketplace.browseTab')}
           </button>
           <button
             type="button"
@@ -271,12 +295,14 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
                 : 'text-ink-secondary hover:text-ink-primary'
             )}
           >
-            My Listings
+            {t('marketplace.myListingsTab')}
           </button>
         </div>
 
         <span className="text-xs text-ink-muted">
-          {listings.length} {listings.length === 1 ? 'listing' : 'listings'} shown
+          {isHi
+            ? `${listings.length} लिस्टिंग दिखाई गई`
+            : `${listings.length} ${listings.length === 1 ? 'listing' : 'listings'} shown`}
         </span>
       </div>
 
@@ -304,7 +330,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
               htmlFor={searchId}
               className="block text-xs font-medium text-ink-primary"
             >
-              Search Produce
+              {t('marketplace.searchLabel')}
             </label>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
@@ -313,7 +339,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Crop or variety..."
+                placeholder={isHi ? 'फसल या किस्म...' : 'Crop or variety...'}
                 className="w-full rounded-xl border border-border-subtle bg-warm-white pl-8 pr-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
               />
             </div>
@@ -324,7 +350,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
               htmlFor={categoryId}
               className="block text-xs font-medium text-ink-primary"
             >
-              Category
+              {t('marketplace.categoryLabel')}
             </label>
             <select
               id={categoryId}
@@ -332,7 +358,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
               onChange={(e) => setCategory(e.target.value)}
               className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
             >
-              <option value="all">All Categories</option>
+              <option value="all">{isHi ? 'सभी श्रेणियाँ' : 'All Categories'}</option>
               {PRODUCE_CATEGORY_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
@@ -346,14 +372,14 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
               htmlFor={locationId}
               className="block text-xs font-medium text-ink-primary"
             >
-              Location
+              {t('marketplace.locationLabel')}
             </label>
             <input
               id={locationId}
               type="text"
               value={locationFilter}
               onChange={(e) => setLocationFilter(e.target.value)}
-              placeholder="Village, district, state..."
+              placeholder={isHi ? 'गाँव, जिला, राज्य...' : 'Village, district, state...'}
               className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
             />
           </div>
@@ -363,7 +389,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
               htmlFor={statusId}
               className="block text-xs font-medium text-ink-primary"
             >
-              Availability
+              {t('marketplace.availabilityLabel')}
             </label>
             <select
               id={statusId}
@@ -373,9 +399,9 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
               }
               className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
             >
-              <option value="all">All Statuses</option>
-              <option value="available">Available</option>
-              <option value="unavailable">Unavailable</option>
+              <option value="all">{isHi ? 'सभी स्थितियाँ' : 'All Statuses'}</option>
+              <option value="available">{isHi ? 'उपलब्ध' : 'Available'}</option>
+              <option value="unavailable">{isHi ? 'अनुपलब्ध' : 'Unavailable'}</option>
             </select>
           </div>
 
@@ -384,7 +410,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
               htmlFor={sortId}
               className="block text-xs font-medium text-ink-primary"
             >
-              Sort By
+              {t('marketplace.sortLabel')}
             </label>
             <select
               id={sortId}
@@ -392,10 +418,10 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
               onChange={(e) => setSort(e.target.value as MarketplaceSort)}
               className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
             >
-              <option value="newest">Newest First</option>
-              <option value="price_asc">Price: Low to High</option>
-              <option value="price_desc">Price: High to Low</option>
-              <option value="availability">Earliest Availability</option>
+              <option value="newest">{isHi ? 'नवीनतम पहले' : 'Newest First'}</option>
+              <option value="price_asc">{isHi ? 'भाव: कम से अधिक' : 'Price: Low to High'}</option>
+              <option value="price_desc">{isHi ? 'भाव: अधिक से कम' : 'Price: High to Low'}</option>
+              <option value="availability">{isHi ? 'शीघ्र उपलब्धता' : 'Earliest Availability'}</option>
             </select>
           </div>
         </div>
@@ -409,7 +435,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
               onClick={handleClearFilters}
             >
               <FilterX className="h-3.5 w-3.5" />
-              <span>Clear Filters</span>
+              <span>{t('market.clearFilters')}</span>
             </Button>
           </div>
         )}
@@ -420,7 +446,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
         <Card className="py-10 text-center space-y-3">
           <RefreshCw className="mx-auto h-6 w-6 animate-spin text-agri-600" />
           <p className="text-sm font-medium text-ink-primary">
-            Loading marketplace listings...
+            {t('marketplace.loading')}
           </p>
         </Card>
       )}
@@ -432,7 +458,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
             <AlertCircle className="h-5 w-5 mt-0.5 shrink-0 text-red-600" />
             <div className="space-y-1">
               <p className="font-display text-sm font-semibold text-red-900">
-                Could Not Load Marketplace Listings
+                {isHi ? 'लिस्टिंग लोड नहीं हो सकी' : 'Could Not Load Marketplace Listings'}
               </p>
               <p className="text-xs text-red-800">{loadError}</p>
             </div>
@@ -444,7 +470,7 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
             onClick={() => void loadMarketplaceListings()}
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            <span>Retry</span>
+            <span>{t('common.retry')}</span>
           </Button>
         </Card>
       )}
@@ -457,31 +483,43 @@ export function FarmerConnectPage({ onNavigate }: FarmerConnectPageProps) {
           </div>
           <h3 className="font-display text-base font-semibold text-ink-primary">
             {hasActiveFilters
-              ? 'No Listings Match Your Filters'
+              ? t('marketplace.emptyFilterTitle')
               : activeTab === 'my-listings'
-                ? 'You Have Not Published Any Listings Yet'
-                : 'No Produce Listings Published Yet'}
+                ? isHi
+                  ? 'आपने अभी तक कोई लिस्टिंग प्रकाशित नहीं की है'
+                  : 'You Have Not Published Any Listings Yet'
+                : t('marketplace.emptyTitle')}
           </h3>
           <p className="mx-auto max-w-md text-xs sm:text-sm text-ink-secondary leading-relaxed">
             {hasActiveFilters
-              ? 'Try adjusting or clearing your search, category, or location filters.'
-              : 'Be the first to publish an available harvest listing using the Create Listing button.'}
+              ? isHi
+                ? 'खोज, श्रेणी या स्थान फ़िल्टर बदलकर देखें।'
+                : 'Try adjusting or clearing your search, category, or location filters.'
+              : isHi
+                ? 'उपलब्ध उपज जोड़ने के लिए लिस्टिंग बनाएँ बटन दबाएँ।'
+                : 'Be the first to publish an available harvest listing using the Create Listing button.'}
           </p>
           <div className="pt-1 flex justify-center gap-2">
             {hasActiveFilters ? (
               <Button variant="outline" size="sm" onClick={handleClearFilters}>
-                Clear Filters
+                {t('market.clearFilters')}
               </Button>
             ) : (
               <Button
                 variant="primary"
                 size="sm"
-                onClick={() =>
-                  setFormModalState({ open: true, mode: 'create', listing: null })
-                }
+                onClick={() => {
+                  if (!farmer) {
+                    onNavigate('login');
+                    return;
+                  }
+                  setFormModalState({ open: true, mode: 'create', listing: null });
+                }}
               >
                 <Plus className="h-4 w-4" />
-                <span>Create First Listing</span>
+                <span>
+                  {farmer ? t('marketplace.createListing') : t('marketplace.signInPublish')}
+                </span>
               </Button>
             )}
           </div>

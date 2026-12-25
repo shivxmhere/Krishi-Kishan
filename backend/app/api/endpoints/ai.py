@@ -4,7 +4,12 @@ from typing import Optional
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
 
-from app.schemas.ai import AIChatRequest, AIChatResponse, CropAnalysisResponse
+from app.schemas.ai import (
+    AIChatRequest,
+    AIChatResponse,
+    CropAnalysisResponse,
+    SupportedAILanguage,
+)
 from app.services.ai_text_service import generate_krishi_chat_reply
 from app.services.ai_vision_service import (
     analyze_crop_issue,
@@ -34,6 +39,7 @@ async def ai_crop_analysis(
     growth_stage: Optional[str] = Form(default=None, max_length=80),
     location: Optional[str] = Form(default=None, max_length=100),
     symptoms: Optional[str] = Form(default=None, max_length=600),
+    language: SupportedAILanguage = Form(default="en"),
     image: Optional[UploadFile] = File(default=None),
 ) -> CropAnalysisResponse:
     """Validate crop inputs and optional image, then run AI vision/text analysis."""
@@ -71,4 +77,5 @@ async def ai_crop_analysis(
         symptoms=cleaned_symptoms,
         image_bytes=image_bytes,
         image_mime=image_mime,
+        language=language,
     )

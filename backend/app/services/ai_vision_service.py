@@ -84,8 +84,18 @@ async def analyze_crop_issue(
     symptoms: Optional[str],
     image_bytes: Optional[bytes],
     image_mime: Optional[str],
+    language: str = "en",
 ) -> CropAnalysisResponse:
-    """Analyze crop photo and/or symptoms using Groq vision or text model."""
+    """Analyze crop photo and/or symptoms using Gemini vision or Groq text model."""
+    language_instruction = (
+        "Response language: HINDI (STRICTLY Devanagari script, हिन्दी देवनागरी लिपि). Write ALL JSON string values "
+        "(crop_identification, visible_observations, possible_causes, confidence_note, immediate_actions, preventive_measures, kvk_consultation) "
+        "strictly in Devanagari Hindi suitable for Indian farmers—NEVER use Romanized Hinglish—preserving scientific/crop names clearly where helpful. Keep all JSON keys in English."
+        if language == "hi"
+        else "Response language: ENGLISH. Write ALL JSON string values in clear, farmer-friendly English, even if the symptom description is in Hindi or Hinglish. Keep all JSON keys in English."
+    )
+    system_prompt = f"{CROP_DOCTOR_SYSTEM_PROMPT}\n\n{language_instruction}"
+
     context_lines = [
         f"Crop reported by farmer: {crop}",
         f"Growth stage: {growth_stage.strip() if growth_stage and growth_stage.strip() else 'Not specified'}",
@@ -99,7 +109,7 @@ async def analyze_crop_issue(
         encoded = base64.b64encode(image_bytes).decode("ascii")
         if (settings.GEMINI_API_KEY or "").strip():
             result = await call_gemini_vision_completion(
-                system_prompt=CROP_DOCTOR_SYSTEM_PROMPT,
+                system_prompt=system_prompt,
                 user_prompt=user_prompt,
                 image_base64=encoded,
                 image_mime=image_mime,
@@ -116,7 +126,7 @@ async def analyze_crop_issue(
             result = await call_groq_chat_completion(
                 model=settings.GROQ_VISION_MODEL,
                 messages=[
-                    {"role": "system", "content": CROP_DOCTOR_SYSTEM_PROMPT},
+                    {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_content},
                 ],
                 temperature=0.25,
@@ -127,7 +137,7 @@ async def analyze_crop_issue(
         result = await call_groq_chat_completion(
             model=settings.GROQ_TEXT_MODEL,
             messages=[
-                {"role": "system", "content": CROP_DOCTOR_SYSTEM_PROMPT},
+                {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
             temperature=0.25,

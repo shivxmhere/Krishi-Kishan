@@ -1,27 +1,11 @@
-export type SupportedLanguage =
-  | 'en'
-  | 'hi'
-  | 'mr'
-  | 'pa'
-  | 'gu'
-  | 'ta'
-  | 'te'
-  | 'bn'
-  | 'kn';
+export type SupportedLanguage = 'en' | 'hi';
 
 export const SUPPORTED_LANGUAGES: Array<{
   value: SupportedLanguage;
   label: string;
 }> = [
   { value: 'en', label: 'English' },
-  { value: 'hi', label: 'Hindi (हिन्दी)' },
-  { value: 'mr', label: 'Marathi (मराठी)' },
-  { value: 'pa', label: 'Punjabi (ਪੰਜਾਬੀ)' },
-  { value: 'gu', label: 'Gujarati (ગુજરાતી)' },
-  { value: 'ta', label: 'Tamil (தமிழ்)' },
-  { value: 'te', label: 'Telugu (తెలుగు)' },
-  { value: 'bn', label: 'Bengali (বাংলা)' },
-  { value: 'kn', label: 'Kannada (ಕನ್ನಡ)' },
+  { value: 'hi', label: 'हिन्दी (Hindi)' },
 ];
 
 export interface FarmerProfile {

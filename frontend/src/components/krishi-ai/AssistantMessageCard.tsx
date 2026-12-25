@@ -1,5 +1,6 @@
 import { Bot, CheckCircle2, ShieldAlert, User } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
+import { useLanguage } from '@/i18n/LanguageContext';
 import type { AssistantReply } from '@/data/krishiAiDemoData';
 
 export interface ChatMessage {
@@ -16,6 +17,7 @@ interface AssistantMessageCardProps {
 }
 
 export function AssistantMessageCard({ message }: AssistantMessageCardProps) {
+  const { language, t } = useLanguage();
   if (message.sender === 'farmer') {
     return (
       <div className="flex justify-end gap-2.5 animate-fade-up">
@@ -24,7 +26,7 @@ export function AssistantMessageCard({ message }: AssistantMessageCardProps) {
             {message.text}
           </p>
           <p className="mt-1.5 text-[10px] text-agri-100/80 text-right">
-            You · {message.timestamp}
+            {language === 'hi' ? 'आप' : 'You'} · {message.timestamp}
           </p>
         </div>
         <div
@@ -55,9 +57,9 @@ export function AssistantMessageCard({ message }: AssistantMessageCardProps) {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
           <div className="flex flex-wrap items-center gap-2">
             {isDemo ? (
-              <Badge tone="warning">Demo Response — Local Guide</Badge>
+              <Badge tone="warning">{t('aiChat.demoBadge')}</Badge>
             ) : (
-              <Badge tone="success">AI Assistant Response</Badge>
+              <Badge tone="success">{t('aiChat.aiBadge')}</Badge>
             )}
             <Badge tone="neutral">{reply.topicLabel}</Badge>
           </div>
@@ -71,7 +73,7 @@ export function AssistantMessageCard({ message }: AssistantMessageCardProps) {
         {reply.practicalSteps.length > 0 && (
           <div className="space-y-1.5">
             <p className="text-xs font-semibold uppercase tracking-wider text-forest-900">
-              Practical Steps
+              {t('aiChat.practicalSteps')}
             </p>
             <ul className="space-y-1.5">
               {reply.practicalSteps.map((step) => (
@@ -91,7 +93,7 @@ export function AssistantMessageCard({ message }: AssistantMessageCardProps) {
           <div className="rounded-xl bg-surface-muted/70 border border-border-subtle/80 p-3 space-y-1.5">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
               <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-              <span>Precautions</span>
+              <span>{t('aiChat.precautions')}</span>
             </div>
             <ul className="space-y-1">
               {reply.precautions.map((item) => (
@@ -108,7 +110,7 @@ export function AssistantMessageCard({ message }: AssistantMessageCardProps) {
 
         {reply.followUpQuestion && (
           <p className="text-xs font-medium text-forest-900 bg-agri-50/70 rounded-xl px-3 py-2 border border-agri-500/20">
-            Follow-up: {reply.followUpQuestion}
+            {t('aiChat.followUp')} {reply.followUpQuestion}
           </p>
         )}
 

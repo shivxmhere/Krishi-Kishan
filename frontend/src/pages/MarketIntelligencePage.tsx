@@ -27,6 +27,7 @@ import {
   findComparableMandiGroup,
   formatInr,
 } from '@/utils/marketInsights';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { cn } from '@/utils/cn';
 
 interface MarketIntelligencePageProps {
@@ -69,6 +70,7 @@ function isoToDdmmyyyy(isoDate: string): string {
 export function MarketIntelligencePage({
   onNavigate,
 }: MarketIntelligencePageProps) {
+  const { language, t } = useLanguage();
   const commodityId = useId();
   const stateId = useId();
   const districtId = useId();
@@ -173,9 +175,9 @@ export function MarketIntelligencePage({
   const insights = useMemo(
     () =>
       response?.status === 'ok'
-        ? buildMarketInsights(records, hasActiveFilters)
+        ? buildMarketInsights(records, hasActiveFilters, language)
         : [],
-    [response?.status, records, hasActiveFilters]
+    [response?.status, records, hasActiveFilters, language]
   );
 
   return (
@@ -190,13 +192,13 @@ export function MarketIntelligencePage({
           className="-ml-2"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Farmer Dashboard</span>
+          <span>{t('common.backToDashboard')}</span>
         </Button>
 
         {response?.status === 'ok' ? (
-          <Badge tone="success">Official AGMARKNET Daily Data</Badge>
+          <Badge tone="success">{t('market.badgeOk')}</Badge>
         ) : (
-          <Badge tone="warning">Official Source Status</Badge>
+          <Badge tone="warning">{t('market.badgeStatus')}</Badge>
         )}
       </div>
 
@@ -209,12 +211,11 @@ export function MarketIntelligencePage({
                 <TrendingUp className="h-4 w-4" />
               </div>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-ink-primary">
-                Market Intelligence
+                {t('market.title')}
               </h2>
             </div>
             <p className="text-sm text-ink-secondary leading-relaxed">
-              Explore daily wholesale mandi prices (in ₹/quintal) sourced from the
-              official Government of India AGMARKNET dataset via data.gov.in.
+              {t('market.intro')}
             </p>
           </div>
         </div>
@@ -229,7 +230,7 @@ export function MarketIntelligencePage({
                 htmlFor={commodityId}
                 className="block text-xs font-medium text-ink-primary"
               >
-                Commodity
+                {t('market.commodity')}
               </label>
               <input
                 id={commodityId}
@@ -237,7 +238,7 @@ export function MarketIntelligencePage({
                 type="text"
                 value={commodity}
                 onChange={(e) => setCommodity(e.target.value)}
-                placeholder="e.g., Wheat, Onion"
+                placeholder="Wheat, Onion"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary placeholder:text-ink-muted focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
               <datalist id={commodityListId}>
@@ -252,7 +253,7 @@ export function MarketIntelligencePage({
                 htmlFor={stateId}
                 className="block text-xs font-medium text-ink-primary"
               >
-                State
+                {t('auth.state')}
               </label>
               <input
                 id={stateId}
@@ -260,7 +261,7 @@ export function MarketIntelligencePage({
                 type="text"
                 value={stateFilter}
                 onChange={(e) => setStateFilter(e.target.value)}
-                placeholder="e.g., Madhya Pradesh"
+                placeholder="Madhya Pradesh"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary placeholder:text-ink-muted focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
               <datalist id={stateListId}>
@@ -275,14 +276,14 @@ export function MarketIntelligencePage({
                 htmlFor={districtId}
                 className="block text-xs font-medium text-ink-primary"
               >
-                District
+                {t('auth.district')}
               </label>
               <input
                 id={districtId}
                 type="text"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                placeholder="e.g., Sehore"
+                placeholder="Sehore"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary placeholder:text-ink-muted focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
             </div>
@@ -292,14 +293,14 @@ export function MarketIntelligencePage({
                 htmlFor={marketId}
                 className="block text-xs font-medium text-ink-primary"
               >
-                Mandi / Market
+                {t('market.mandi')}
               </label>
               <input
                 id={marketId}
                 type="text"
                 value={market}
                 onChange={(e) => setMarket(e.target.value)}
-                placeholder="e.g., Ashta"
+                placeholder="Ashta"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary placeholder:text-ink-muted focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
             </div>
@@ -309,7 +310,7 @@ export function MarketIntelligencePage({
                 htmlFor={dateId}
                 className="block text-xs font-medium text-ink-primary"
               >
-                Arrival Date
+                {t('market.arrivalDate')}
               </label>
               <input
                 id={dateId}
@@ -324,7 +325,7 @@ export function MarketIntelligencePage({
           <div className="flex flex-wrap items-center gap-2.5">
             <Button type="submit" variant="primary" size="md" isLoading={isLoading}>
               <Search className="h-4 w-4" />
-              <span>Fetch Daily Prices</span>
+              <span>{t('market.fetchBtn')}</span>
             </Button>
             {hasActiveFilters && (
               <Button
@@ -335,7 +336,7 @@ export function MarketIntelligencePage({
                 disabled={isLoading}
               >
                 <FilterX className="h-4 w-4" />
-                <span>Clear Filters</span>
+                <span>{t('market.clearFilters')}</span>
               </Button>
             )}
           </div>
@@ -347,7 +348,7 @@ export function MarketIntelligencePage({
         <Card className="py-10 text-center space-y-3">
           <RefreshCw className="mx-auto h-6 w-6 animate-spin text-agri-600" />
           <p className="text-sm font-medium text-ink-primary">
-            Querying official AGMARKNET mandi records...
+            {t('market.loading')}
           </p>
         </Card>
       )}
@@ -359,7 +360,7 @@ export function MarketIntelligencePage({
             <AlertCircle className="h-5 w-5 mt-0.5 shrink-0 text-red-600" />
             <div className="space-y-1">
               <p className="font-display text-sm font-semibold text-red-900">
-                Unable to Reach Market Service
+                {language === 'hi' ? 'बाज़ार सेवा से संपर्क नहीं हो सका' : 'Unable to Reach Market Service'}
               </p>
               <p className="text-xs text-red-800">{requestError}</p>
             </div>
@@ -371,7 +372,7 @@ export function MarketIntelligencePage({
             onClick={() => void loadPrices(offset)}
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            <span>Retry</span>
+            <span>{t('common.retry')}</span>
           </Button>
         </Card>
       )}
@@ -383,14 +384,13 @@ export function MarketIntelligencePage({
             <Info className="h-5 w-5 mt-0.5 shrink-0 text-amber-700" />
             <div className="space-y-1.5">
               <h3 className="font-display text-base font-semibold text-amber-950">
-                Official Mandi Feed Currently Unavailable
+                {t('market.unavailableTitle')}
               </h3>
               <p className="text-sm text-amber-900 leading-relaxed">
                 {response.message}
               </p>
               <p className="text-xs text-amber-800">
-                Krishi-Kishan does not display fabricated or placeholder mandi prices
-                when the official AGMARKNET feed is unavailable.
+                {t('market.noFabricated')}
               </p>
             </div>
           </div>
@@ -403,7 +403,7 @@ export function MarketIntelligencePage({
               onClick={() => void loadPrices(offset)}
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Retry Connection</span>
+              <span>{t('market.retryConn')}</span>
             </Button>
 
             <a
@@ -412,7 +412,7 @@ export function MarketIntelligencePage({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-medium text-forest-900 hover:bg-agri-50 transition-colors"
             >
-              <span>Visit Official AGMARKNET Portal</span>
+              <span>{t('market.visitAgmarknet')}</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
 
@@ -422,7 +422,7 @@ export function MarketIntelligencePage({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary hover:bg-surface-muted transition-colors"
             >
-              <span>data.gov.in Dataset</span>
+              <span>data.gov.in</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
@@ -437,14 +437,15 @@ export function MarketIntelligencePage({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="font-display text-base font-semibold text-ink-primary">
-                  Daily Wholesale Mandi Prices (₹/quintal)
+                  {t('market.tableTitle')}
                 </h3>
                 <p className="text-xs text-ink-muted">
-                  Showing {records.length} of {response.total} records. Wholesale mandi
-                  rates are not retail or guaranteed farmer sale prices.
+                  {language === 'hi'
+                    ? `${response.total} में से ${records.length} रिकॉर्ड दिखाए जा रहे हैं। थोक मंडी भाव खुदरा या गारंटीकृत विक्रय मूल्य नहीं हैं।`
+                    : `Showing ${records.length} of ${response.total} records. Wholesale mandi rates are not retail or guaranteed farmer sale prices.`}
                 </p>
               </div>
-              <Badge tone="neutral">Unit: ₹/quintal</Badge>
+              <Badge tone="neutral">₹/quintal</Badge>
             </div>
 
             {records.length === 0 ? (
@@ -597,7 +598,7 @@ export function MarketIntelligencePage({
               <div className="flex items-center gap-2">
                 <Scale className="h-4 w-4 text-agri-600" />
                 <h3 className="font-display text-base font-semibold text-ink-primary">
-                  Mandi Comparison
+                  {t('market.comparisonTitle')}
                 </h3>
               </div>
 
@@ -650,7 +651,7 @@ export function MarketIntelligencePage({
               <div className="flex items-center gap-2">
                 <Lightbulb className="h-4 w-4 text-harvest-gold" />
                 <h3 className="font-display text-base font-semibold text-ink-primary">
-                  Market Insights
+                  {t('market.insightsTitle')}
                 </h3>
               </div>
 
@@ -678,8 +679,7 @@ export function MarketIntelligencePage({
               </div>
 
               <p className="text-[11px] text-ink-muted leading-relaxed border-t border-border-subtle pt-2.5">
-                Actual farmer sale prices depend on crop quality, grade, quantity,
-                transport costs, mandi fees, and local negotiation.
+                {t('market.disclaimer')}
               </p>
             </Card>
           </div>
@@ -689,7 +689,7 @@ export function MarketIntelligencePage({
             <div className="flex items-center gap-2 text-ink-primary">
               <BarChart3 className="h-4 w-4 text-agri-600" />
               <h3 className="font-display text-sm font-semibold">
-                Historical Price Trends
+                {t('market.trendsTitle')}
               </h3>
             </div>
             <p className="text-xs text-ink-secondary leading-relaxed">

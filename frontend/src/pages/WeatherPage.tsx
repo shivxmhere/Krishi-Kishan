@@ -30,6 +30,7 @@ import {
 } from '@/services/weatherService';
 import type { RouteId } from '@/types/navigation';
 import { generateFarmingInsights } from '@/utils/farmingWeatherInsights';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { cn } from '@/utils/cn';
 
 interface WeatherPageProps {
@@ -37,6 +38,7 @@ interface WeatherPageProps {
 }
 
 export function WeatherPage({ onNavigate }: WeatherPageProps) {
+  const { language, t } = useLanguage();
   const searchInputId = useId();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -201,8 +203,8 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
 
   const farmingInsights = useMemo(() => {
     if (!weather) return [];
-    return generateFarmingInsights(weather);
-  }, [weather]);
+    return generateFarmingInsights(weather, language);
+  }, [weather, language]);
 
   const todaySummary = weather?.daily7Days[0];
 
@@ -218,13 +220,13 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
           className="-ml-2"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Farmer Dashboard</span>
+          <span>{t('common.backToDashboard')}</span>
         </Button>
 
         {weather && !weatherError ? (
-          <Badge tone="success">Live Open-Meteo Forecast</Badge>
+          <Badge tone="success">{t('weather.badgeLive')}</Badge>
         ) : (
-          <Badge tone="neutral">Open-Meteo Weather</Badge>
+          <Badge tone="neutral">{t('weather.badgeDefault')}</Badge>
         )}
       </div>
 
@@ -237,12 +239,11 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
                 <CloudSun className="h-4 w-4" />
               </div>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-ink-primary">
-                Smart Weather &amp; Farming Insights
+                {t('weather.title')}
               </h2>
             </div>
             <p className="text-sm text-ink-secondary leading-relaxed">
-              Search your village, town, or district—or share your current location—to
-              view live Open-Meteo forecasts and rule-based field guidance.
+              {t('weather.intro')}
             </p>
           </div>
         </div>
@@ -259,7 +260,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
               htmlFor={searchInputId}
               className="block text-sm font-medium text-ink-primary"
             >
-              Search Farm Location
+              {t('weather.searchLabel')}
             </label>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
@@ -271,7 +272,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
                   setSearchQuery(e.target.value);
                   if (searchError) setSearchError(null);
                 }}
-                placeholder="Enter village, town, district, or city (e.g., Sehore, Nashik, Karnal)..."
+                placeholder={t('weather.searchPlaceholder')}
                 className="w-full rounded-xl border border-border-subtle bg-warm-white pl-10 pr-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
             </div>
@@ -286,7 +287,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
               className="flex-1 sm:flex-none"
             >
               <Search className="h-4 w-4" />
-              <span>Search</span>
+              <span>{t('weather.searchBtn')}</span>
             </Button>
             <Button
               type="button"
@@ -297,7 +298,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
               className="flex-1 sm:flex-none"
             >
               <Navigation className="h-4 w-4" />
-              <span>Use My Location</span>
+              <span>{t('weather.useLocationBtn')}</span>
             </Button>
           </div>
         </form>
@@ -374,12 +375,10 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
             <MapPin className="h-6 w-6" />
           </div>
           <h3 className="font-display text-base font-semibold text-ink-primary">
-            Choose a Location to View Live Weather
+            {t('weather.emptyTitle')}
           </h3>
           <p className="mx-auto max-w-md text-xs sm:text-sm text-ink-secondary leading-relaxed">
-            Search for your village, town, or district above, or tap{' '}
-            <strong className="text-ink-primary">Use My Location</strong> to load live
-            hourly and 7-day forecasts from Open-Meteo.
+            {t('weather.emptyDesc')}
           </p>
         </Card>
       )}
@@ -389,7 +388,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
         <Card className="py-10 text-center space-y-3">
           <RefreshCw className="mx-auto h-6 w-6 animate-spin text-agri-600" />
           <p className="text-sm font-medium text-ink-primary">
-            Fetching live forecast for {selectedLocation?.name ?? 'selected location'}...
+            {t('weather.loading')}
           </p>
         </Card>
       )}
@@ -401,7 +400,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
             <AlertCircle className="h-5 w-5 mt-0.5 shrink-0 text-red-600" />
             <div className="space-y-1">
               <p className="font-display text-sm font-semibold text-red-900">
-                Could Not Load Weather Data
+                {t('weather.errorTitle')}
               </p>
               <p className="text-xs text-red-800 leading-relaxed">{weatherError}</p>
             </div>
@@ -414,7 +413,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
               onClick={() => void loadForecastForLocation(selectedLocation)}
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Retry</span>
+              <span>{t('common.retry')}</span>
             </Button>
           </div>
         </Card>
@@ -501,7 +500,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
             <Card>
               <div className="flex items-center gap-2 text-xs text-ink-muted">
                 <Droplets className="h-4 w-4 text-sky-600" />
-                <span>Humidity</span>
+                <span>{t('dashboard.humidity')}</span>
               </div>
               <p className="mt-2 font-display text-xl font-bold text-ink-primary">
                 {weather.current.humidityPercent}%
@@ -511,7 +510,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
             <Card>
               <div className="flex items-center gap-2 text-xs text-ink-muted">
                 <CloudRain className="h-4 w-4 text-sky-600" />
-                <span>Precipitation</span>
+                <span>{t('dashboard.rainfall')}</span>
               </div>
               <p className="mt-2 font-display text-xl font-bold text-ink-primary">
                 {weather.current.precipitationMm.toFixed(1)} mm
@@ -521,7 +520,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
             <Card>
               <div className="flex items-center gap-2 text-xs text-ink-muted">
                 <Wind className="h-4 w-4 text-agri-600" />
-                <span>Wind</span>
+                <span>{t('dashboard.wind')}</span>
               </div>
               <p className="mt-2 font-display text-xl font-bold text-ink-primary">
                 {weather.current.windSpeedKmh.toFixed(1)} km/h
@@ -537,7 +536,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
             <Card>
               <div className="flex items-center gap-2 text-xs text-ink-muted">
                 <Cloud className="h-4 w-4 text-slate-500" />
-                <span>Cloud Cover</span>
+                <span>{t('weather.cloudCover')}</span>
               </div>
               <p className="mt-2 font-display text-xl font-bold text-ink-primary">
                 {weather.current.cloudCoverPercent}%
@@ -549,10 +548,10 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
           <Card className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-display text-base font-semibold text-ink-primary">
-                Next 24 Hours
+                {t('weather.next24h')}
               </h3>
               <span className="text-xs text-ink-muted">
-                Local time ({weather.timezone})
+                {weather.timezone}
               </span>
             </div>
 
@@ -592,7 +591,7 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
             {/* 7-Day Forecast */}
             <Card className="lg:col-span-7 space-y-3">
               <h3 className="font-display text-base font-semibold text-ink-primary">
-                7-Day Forecast
+                {t('weather.forecast7d')}
               </h3>
               <ul className="divide-y divide-border-subtle">
                 {weather.daily7Days.map((day) => (
@@ -634,10 +633,10 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
                 <div className="flex items-center gap-2">
                   <Lightbulb className="h-4 w-4 text-harvest-gold" />
                   <h3 className="font-display text-base font-semibold text-ink-primary">
-                    Farming Insights
+                    {t('weather.insightsTitle')}
                   </h3>
                 </div>
-                <Badge tone="success">Rule-Based</Badge>
+                <Badge tone="success">{t('weather.ruleBased')}</Badge>
               </div>
 
               <div className="space-y-3">
@@ -657,11 +656,11 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
                       {insight.title}
                     </p>
                     <p className="text-xs text-ink-secondary">
-                      <strong className="text-ink-primary">Observation:</strong>{' '}
+                      <strong className="text-ink-primary">{t('weather.observation')}</strong>{' '}
                       {insight.observation}
                     </p>
                     <p className="text-xs text-ink-secondary leading-relaxed">
-                      <strong className="text-ink-primary">Suggestion:</strong>{' '}
+                      <strong className="text-ink-primary">{t('weather.suggestion')}</strong>{' '}
                       {insight.suggestion}
                     </p>
                   </div>
@@ -669,17 +668,16 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
               </div>
 
               <p className="text-[11px] text-ink-muted leading-relaxed border-t border-border-subtle pt-3">
-                Final field decisions should always consider local soil moisture, crop
-                growth stage, and guidance from your local Krishi Vigyan Kendra (KVK).
+                {t('weather.disclaimer')}
               </p>
             </Card>
           </div>
 
           {/* 8. Data Source & Last Updated */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted px-1">
-            <span>Weather data provided by Open-Meteo</span>
+            <span>{t('weather.attribution')}</span>
             <span>
-              Last updated:{' '}
+              {t('weather.lastUpdated')}{' '}
               {new Date(weather.fetchedAtIso).toLocaleTimeString([], {
                 hour: '2-digit',
                 minute: '2-digit',

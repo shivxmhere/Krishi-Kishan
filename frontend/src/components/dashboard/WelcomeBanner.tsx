@@ -2,28 +2,30 @@ import { LogIn, MapPin, Sun, UserPlus } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/i18n/LanguageContext';
 import type { RouteId } from '@/types/navigation';
 
 interface WelcomeBannerProps {
   onNavigate: (route: RouteId) => void;
 }
 
-function getGreeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'Good Morning';
-  if (hour < 17) return 'Good Afternoon';
-  return 'Good Evening';
-}
-
 export function WelcomeBanner({ onNavigate }: WelcomeBannerProps) {
   const { farmer } = useAuth();
-  const greeting = getGreeting();
+  const { t } = useLanguage();
+
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12
+      ? t('dashboard.greeting.morning')
+      : hour < 17
+        ? t('dashboard.greeting.afternoon')
+        : t('dashboard.greeting.evening');
 
   const locationText = farmer
     ? [farmer.village, farmer.district, farmer.state, farmer.country]
         .filter(Boolean)
-        .join(', ') || 'Location not set'
-    : 'Smart Farming Companion';
+        .join(', ') || t('dashboard.locationNotSet')
+    : t('app.tagline');
 
   return (
     <section
@@ -35,7 +37,7 @@ export function WelcomeBanner({ onNavigate }: WelcomeBannerProps) {
           <div className="flex flex-wrap items-center gap-2">
             <Badge className="bg-white/12 text-agri-100 border-white/15">
               <Sun className="h-3 w-3 text-amber-300" />
-              <span>{farmer ? 'Authenticated Account' : 'Krishi-Kishan'}</span>
+              <span>{farmer ? t('dashboard.authBadge') : t('app.name')}</span>
             </Badge>
             <span className="inline-flex items-center gap-1 text-xs text-agri-100/90">
               <MapPin className="h-3.5 w-3.5 text-agri-400" />
@@ -44,13 +46,11 @@ export function WelcomeBanner({ onNavigate }: WelcomeBannerProps) {
           </div>
 
           <h2 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-white">
-            {farmer ? `${greeting}, ${farmer.full_name}` : `${greeting}, Farmer`}
+            {greeting}, {farmer ? farmer.full_name : t('dashboard.farmerDefault')}
           </h2>
 
           <p className="text-sm text-agri-100/90 leading-relaxed">
-            {farmer
-              ? 'Manage your farm plots, track your crops, check live weather, and publish produce listings from your dashboard.'
-              : 'Sign in or create a farmer account to save your farms, crop records, and marketplace listings—or explore Weather, Crop Doctor, and Krishi AI right away.'}
+            {farmer ? t('dashboard.welcomeAuth') : t('dashboard.welcomeGuest')}
           </p>
 
           {!farmer && (
@@ -62,7 +62,7 @@ export function WelcomeBanner({ onNavigate }: WelcomeBannerProps) {
                 onClick={() => onNavigate('login')}
               >
                 <LogIn className="h-3.5 w-3.5" />
-                <span>Sign In</span>
+                <span>{t('common.signIn')}</span>
               </Button>
               <Button
                 type="button"
@@ -72,13 +72,12 @@ export function WelcomeBanner({ onNavigate }: WelcomeBannerProps) {
                 className="border-white/30 bg-white/10 text-white hover:bg-white/20"
               >
                 <UserPlus className="h-3.5 w-3.5" />
-                <span>Create Account</span>
+                <span>{t('common.createAccount')}</span>
               </Button>
             </div>
           )}
         </div>
 
-        {/* Clean Agricultural Field Illustration */}
         <div className="hidden sm:flex shrink-0 items-center justify-center">
           <svg
             viewBox="0 0 220 130"

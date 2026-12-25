@@ -2,6 +2,7 @@ import React, { useEffect, useId, useState } from 'react';
 import { AlertCircle, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/i18n/LanguageContext';
 import {
   PRICE_UNITS,
   PRODUCE_CATEGORY_OPTIONS,
@@ -39,6 +40,8 @@ export function ListingFormModal({
 }: ListingFormModalProps) {
   const titleId = useId();
   const { farmer } = useAuth();
+  const { language, t } = useLanguage();
+  const isHi = language === 'hi';
   const [cropName, setCropName] = useState(initialListing?.crop_name ?? '');
   const [category, setCategory] = useState<ProduceCategory>(
     initialListing?.category ?? 'cereals'
@@ -92,12 +95,14 @@ export function ListingFormModal({
     const priceNum = Number(expectedPrice);
 
     if (cropName.trim().length < 2) {
-      next.cropName = 'Enter a crop or produce name (at least 2 characters).';
+      next.cropName = isHi
+        ? 'फसल या उपज का नाम दर्ज करें (कम से कम 2 अक्षर)।'
+        : 'Enter a crop or produce name (at least 2 characters).';
     }
     if (!quantity.trim() || !Number.isFinite(qtyNum) || qtyNum <= 0) {
-      next.quantity = 'Quantity must be a positive number.';
+      next.quantity = isHi ? 'मात्रा धनात्मक संख्या होनी चाहिए।' : 'Quantity must be a positive number.';
     } else if (qtyNum > 100000) {
-      next.quantity = 'Quantity must be 100,000 or less.';
+      next.quantity = isHi ? 'मात्रा 100,000 या उससे कम होनी चाहिए।' : 'Quantity must be 100,000 or less.';
     }
 
     if (
@@ -105,23 +110,23 @@ export function ListingFormModal({
       !Number.isFinite(priceNum) ||
       priceNum < 0
     ) {
-      next.expectedPrice = 'Expected price must be 0 or higher.';
+      next.expectedPrice = isHi ? 'अपेक्षित मूल्य 0 या अधिक होना चाहिए।' : 'Expected price must be 0 or higher.';
     } else if (priceNum > 1000000) {
-      next.expectedPrice = 'Expected price exceeds the maximum allowed limit.';
+      next.expectedPrice = isHi ? 'अपेक्षित मूल्य अधिकतम सीमा से अधिक है।' : 'Expected price exceeds the maximum allowed limit.';
     }
 
     if (village.trim().length < 2) {
-      next.village = 'Village name is required.';
+      next.village = isHi ? 'गाँव का नाम आवश्यक है।' : 'Village name is required.';
     }
     if (district.trim().length < 2) {
-      next.district = 'District name is required.';
+      next.district = isHi ? 'जिला नाम आवश्यक है।' : 'District name is required.';
     }
     if (stateName.trim().length < 2) {
-      next.state = 'State name is required.';
+      next.state = isHi ? 'राज्य का नाम आवश्यक है।' : 'State name is required.';
     }
 
     if (!availabilityDate || Number.isNaN(Date.parse(availabilityDate))) {
-      next.availabilityDate = 'Enter a valid availability date.';
+      next.availabilityDate = isHi ? 'सही उपलब्धता तिथि चुनें।' : 'Enter a valid availability date.';
     }
 
     setErrors(next);
@@ -196,10 +201,12 @@ export function ListingFormModal({
               id={titleId}
               className="font-display text-lg font-bold text-ink-primary"
             >
-              {mode === 'create' ? 'Create Produce Listing' : 'Edit Produce Listing'}
+              {mode === 'create'
+                ? t('marketplace.createListing')
+                : isHi ? 'उपज लिस्टिंग संपादित करें' : 'Edit Produce Listing'}
             </h2>
             <p className="text-xs text-ink-muted">
-              Publishing as {farmer?.full_name ?? 'Authenticated Farmer'}
+              {isHi ? 'प्रकाशनकर्ता:' : 'Publishing as'} {farmer?.full_name ?? (isHi ? 'पंजीकृत किसान' : 'Authenticated Farmer')}
             </p>
           </div>
           <button
@@ -449,10 +456,12 @@ export function ListingFormModal({
               onClick={onClose}
               disabled={isSubmitting}
             >
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" variant="primary" isLoading={isSubmitting}>
-              {mode === 'create' ? 'Publish Listing' : 'Save Changes'}
+              {mode === 'create'
+                ? isHi ? 'लिस्टिंग प्रकाशित करें' : 'Publish Listing'
+                : isHi ? 'बदलाव सहेजें' : 'Save Changes'}
             </Button>
           </div>
         </form>

@@ -19,6 +19,7 @@ import { Card } from '@/components/ui/Card';
 import { FarmerAvatar } from '@/components/ui/FarmerAvatar';
 import { useAuth } from '@/contexts/AuthContext';
 import { validateCropImage } from '@/data/cropDoctorDemoData';
+import { useLanguage } from '@/i18n/LanguageContext';
 import {
   addCropToMyFarm,
   createMyFarm,
@@ -48,6 +49,13 @@ export function ProfileAndFarmsPage({
   onNavigate,
 }: ProfileAndFarmsPageProps) {
   const { farmer, setFarmerProfile } = useAuth();
+  const {
+    language,
+    setLanguage,
+    languageSyncError,
+    isSyncingLanguage,
+    t,
+  } = useLanguage();
   const photoInputId = useId();
   const photoInputRef = useRef<HTMLInputElement>(null);
 
@@ -186,7 +194,7 @@ export function ProfileAndFarmsPage({
       const updated = await uploadMyProfilePhoto(pendingPhotoFile);
       setFarmerProfile(updated);
       setPendingPhotoFile(null);
-      setPhotoMsg('Profile photo saved.');
+      setPhotoMsg(t('profile.photoSaved'));
     } catch (err) {
       setPhotoErr(
         err instanceof Error ? err.message : 'Unable to upload profile photo.'
@@ -205,7 +213,7 @@ export function ProfileAndFarmsPage({
       const updated = await deleteMyProfilePhoto();
       setFarmerProfile(updated);
       setPendingPhotoFile(null);
-      setPhotoMsg('Profile photo removed.');
+      setPhotoMsg(t('profile.photoRemoved'));
     } catch (err) {
       setPhotoErr(
         err instanceof Error ? err.message : 'Unable to remove profile photo.'
@@ -217,9 +225,7 @@ export function ProfileAndFarmsPage({
 
   const handleDetectLocation = () => {
     if (!('geolocation' in navigator)) {
-      setDetectError(
-        'Location detection is not supported by this browser. You can enter your location manually below.'
-      );
+      setDetectError(t('profile.geoUnsupported'));
       return;
     }
 
@@ -253,24 +259,16 @@ export function ProfileAndFarmsPage({
         setIsDetectingLoc(false);
         switch (geoErr.code) {
           case geoErr.PERMISSION_DENIED:
-            setDetectError(
-              'Location permission was denied. You can allow location access in your browser settings or enter your village, district, and state manually below.'
-            );
+            setDetectError(t('profile.geoDenied'));
             break;
           case geoErr.POSITION_UNAVAILABLE:
-            setDetectError(
-              'Device location is unavailable right now. Please enter your location manually.'
-            );
+            setDetectError(t('profile.geoUnavailable'));
             break;
           case geoErr.TIMEOUT:
-            setDetectError(
-              'Location detection timed out. Please retry or enter your location manually.'
-            );
+            setDetectError(t('profile.geoTimeout'));
             break;
           default:
-            setDetectError(
-              'Unable to detect location. Please enter your location manually.'
-            );
+            setDetectError(t('profile.geoUnavailable'));
         }
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
@@ -477,9 +475,9 @@ export function ProfileAndFarmsPage({
           className="-ml-2"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Dashboard</span>
+          <span>{t('common.back')}</span>
         </Button>
-        <Badge tone="success">Authenticated Farmer Account</Badge>
+        <Badge tone="success">{t('profile.authBadge')}</Badge>
       </div>
 
       {/* Profile Photo & Identity */}
@@ -497,7 +495,7 @@ export function ProfileAndFarmsPage({
                 {farmer.full_name}
               </h2>
               <p className="text-xs text-ink-muted">
-                JPG, JPEG, PNG, or WEBP · Max 5 MB · Stored privately on backend
+                {t('profile.photoHint')}
               </p>
             </div>
 
@@ -520,7 +518,7 @@ export function ProfileAndFarmsPage({
               >
                 <Camera className="h-3.5 w-3.5" />
                 <span>
-                  {farmer.profile_photo_url ? 'Change Photo' : 'Upload Photo'}
+                  {farmer.profile_photo_url ? t('profile.changePhoto') : t('profile.uploadPhoto')}
                 </span>
               </Button>
 
@@ -533,7 +531,7 @@ export function ProfileAndFarmsPage({
                     isLoading={photoBusy}
                     onClick={() => void handleUploadPhoto()}
                   >
-                    Save Photo
+                    {t('profile.savePhoto')}
                   </Button>
                   <Button
                     type="button"
@@ -542,7 +540,7 @@ export function ProfileAndFarmsPage({
                     disabled={photoBusy}
                     onClick={() => setPendingPhotoFile(null)}
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </Button>
                 </>
               )}
@@ -557,7 +555,7 @@ export function ProfileAndFarmsPage({
                   className="text-red-700 hover:bg-red-50 hover:text-red-800"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  <span>Remove Photo</span>
+                  <span>{t('profile.removePhoto')}</span>
                 </Button>
               )}
             </div>
@@ -584,14 +582,14 @@ export function ProfileAndFarmsPage({
           <div className="flex items-center gap-2.5">
             <User className="h-5 w-5 text-agri-600" />
             <h2 className="font-display text-lg font-bold text-ink-primary">
-              Personal Details
+              {t('profile.personalDetails')}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                Full Name <span className="text-red-600">*</span>
+                {t('auth.fullName')} <span className="text-red-600">*</span>
               </label>
               <input
                 type="text"
@@ -603,7 +601,8 @@ export function ProfileAndFarmsPage({
 
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                Email <span className="text-ink-muted font-normal">(Sign-in ID)</span>
+                {t('auth.email')}{' '}
+                <span className="text-ink-muted font-normal">{t('profile.emailReadonly')}</span>
               </label>
               <input
                 type="email"
@@ -616,29 +615,32 @@ export function ProfileAndFarmsPage({
 
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                Phone Number
+                {t('auth.phone')}
               </label>
               <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="Optional"
+                placeholder={t('common.optional')}
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
             </div>
 
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                Preferred Language
+                {t('profile.preferredLanguage')}
               </label>
               <div className="relative">
                 <Globe className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
                 <select
-                  value={preferredLanguage}
-                  onChange={(e) =>
-                    setPreferredLanguage(e.target.value as SupportedLanguage)
-                  }
-                  className="w-full rounded-xl border border-border-subtle bg-warm-white pl-8 pr-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
+                  disabled={isSyncingLanguage}
+                  value={language}
+                  onChange={(e) => {
+                    const next = e.target.value as SupportedLanguage;
+                    setPreferredLanguage(next);
+                    void setLanguage(next);
+                  }}
+                  className="w-full rounded-xl border border-border-subtle bg-warm-white pl-8 pr-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30 disabled:opacity-60"
                 >
                   {SUPPORTED_LANGUAGES.map((lang) => (
                     <option key={lang.value} value={lang.value}>
@@ -647,6 +649,11 @@ export function ProfileAndFarmsPage({
                   ))}
                 </select>
               </div>
+              {languageSyncError && (
+                <p role="alert" className="text-[11px] text-red-700">
+                  {languageSyncError}
+                </p>
+              )}
             </div>
           </div>
         </Card>
@@ -658,7 +665,7 @@ export function ProfileAndFarmsPage({
               <div className="flex items-center gap-2">
                 <MapPin className="h-5 w-5 text-agri-600" />
                 <h2 className="font-display text-lg font-bold text-ink-primary">
-                  Farm &amp; Profile Location
+                  {t('profile.locationHeading')}
                 </h2>
                 {locationSource && (
                   <Badge tone="neutral" className="capitalize">
@@ -667,9 +674,7 @@ export function ProfileAndFarmsPage({
                 )}
               </div>
               <p className="text-xs text-ink-secondary max-w-2xl leading-relaxed">
-                Your location is used only when you choose to share or enter it—to
-                pre-fill local weather and regional crop context. We never track your
-                movement continuously.
+                {t('profile.locationExplain')}
               </p>
             </div>
 
@@ -687,7 +692,7 @@ export function ProfileAndFarmsPage({
                 <Navigation className="h-3.5 w-3.5" />
               )}
               <span>
-                {latitude !== null ? 'Refresh Location' : 'Detect My Location'}
+                {latitude !== null ? t('profile.refreshLocation') : t('profile.detectLocation')}
               </span>
             </Button>
           </div>
@@ -707,12 +712,12 @@ export function ProfileAndFarmsPage({
             <div className="rounded-xl border border-agri-500/40 bg-agri-50/70 p-4 space-y-3">
               <div className="space-y-1">
                 <p className="font-display text-sm font-semibold text-forest-950">
-                  Confirm Detected Location
+                  {t('profile.confirmDetected')}
                 </p>
                 {detectedCandidate.reverseGeocoded &&
                 detectedCandidate.addressParts ? (
                   <p className="text-xs text-forest-900">
-                    Detected:{' '}
+                    {t('profile.detectedPrefix')}{' '}
                     <strong>
                       {[
                         detectedCandidate.addressParts.village,
@@ -729,10 +734,10 @@ export function ProfileAndFarmsPage({
                   </p>
                 ) : (
                   <p className="text-xs text-amber-900">
-                    Coordinates detected ({detectedCandidate.latitude.toFixed(4)}°,{' '}
-                    {detectedCandidate.longitude.toFixed(4)}°), but reverse-geocoding
-                    could not resolve a place name. You can save coordinates only or
-                    discard and type your address manually.
+                    {t('profile.reverseGeoFailed', {
+                      lat: detectedCandidate.latitude.toFixed(4),
+                      lon: detectedCandidate.longitude.toFixed(4),
+                    })}
                   </p>
                 )}
               </div>
@@ -746,7 +751,7 @@ export function ProfileAndFarmsPage({
                     isLoading={profileSaving}
                     onClick={() => void handleConfirmDetectedLocation(false)}
                   >
-                    Confirm &amp; Save Location
+                    {t('profile.confirmSaveLoc')}
                   </Button>
                 ) : (
                   <Button
@@ -756,7 +761,7 @@ export function ProfileAndFarmsPage({
                     isLoading={profileSaving}
                     onClick={() => void handleConfirmDetectedLocation(true)}
                   >
-                    Save Coordinates Only
+                    {t('profile.saveCoordsOnly')}
                   </Button>
                 )}
                 <Button
@@ -766,7 +771,7 @@ export function ProfileAndFarmsPage({
                   disabled={profileSaving}
                   onClick={() => setDetectedCandidate(null)}
                 >
-                  Discard
+                  {t('profile.discard')}
                 </Button>
               </div>
             </div>
@@ -776,65 +781,65 @@ export function ProfileAndFarmsPage({
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                Village / Locality
+                {t('profile.villageLocality')}
               </label>
               <input
                 type="text"
                 value={village}
                 onChange={(e) => setVillage(e.target.value)}
-                placeholder="e.g., Bilkisganj"
+                placeholder="Bilkisganj"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
             </div>
 
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                District
+                {t('auth.district')}
               </label>
               <input
                 type="text"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                placeholder="e.g., Sehore"
+                placeholder="Sehore"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
             </div>
 
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                State
+                {t('auth.state')}
               </label>
               <input
                 type="text"
                 value={stateName}
                 onChange={(e) => setStateName(e.target.value)}
-                placeholder="e.g., Madhya Pradesh"
+                placeholder="Madhya Pradesh"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
             </div>
 
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                Country
+                {t('profile.country')}
               </label>
               <input
                 type="text"
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                placeholder="e.g., India"
+                placeholder="India"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
             </div>
 
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                Postal Code
+                {t('profile.postalCode')}
               </label>
               <input
                 type="text"
                 value={postalCode}
                 onChange={(e) => setPostalCode(e.target.value)}
-                placeholder="e.g., 466001"
+                placeholder="466001"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
             </div>
@@ -843,14 +848,17 @@ export function ProfileAndFarmsPage({
           {latitude !== null && longitude !== null && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-muted/60 px-3.5 py-2 text-xs text-ink-secondary border border-border-subtle">
               <span>
-                Saved coordinates: {latitude.toFixed(4)}°, {longitude.toFixed(4)}°
+                {t('profile.savedCoords', {
+                  lat: latitude.toFixed(4),
+                  lon: longitude.toFixed(4),
+                })}
               </span>
               <button
                 type="button"
                 onClick={() => void handleClearCoordinates()}
                 className="text-red-700 hover:underline cursor-pointer"
               >
-                Clear Coordinates
+                {t('profile.clearCoords')}
               </button>
             </div>
           )}
@@ -870,7 +878,7 @@ export function ProfileAndFarmsPage({
 
           <div className="flex flex-wrap gap-2.5 pt-1">
             <Button type="submit" variant="primary" size="sm" isLoading={profileSaving}>
-              Save Profile &amp; Location
+              {t('profile.saveProfileBtn')}
             </Button>
             <Button
               type="button"
@@ -879,7 +887,7 @@ export function ProfileAndFarmsPage({
               disabled={profileSaving}
               onClick={handleResetProfileEdits}
             >
-              Cancel Changes
+              {t('profile.cancelChanges')}
             </Button>
           </div>
         </Card>
@@ -890,10 +898,10 @@ export function ProfileAndFarmsPage({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-lg font-bold text-ink-primary">
-              My Farms &amp; Crops
+              {t('profile.myFarmsTitle')}
             </h2>
             <p className="text-xs text-ink-muted">
-              Private farm plots and crop records linked to your account.
+              {t('profile.myFarmsDesc')}
             </p>
           </div>
           <Button
@@ -903,7 +911,7 @@ export function ProfileAndFarmsPage({
             onClick={() => setShowAddFarm((prev) => !prev)}
           >
             <Plus className="h-4 w-4" />
-            <span>{showAddFarm ? 'Cancel' : 'Add Farm'}</span>
+            <span>{showAddFarm ? t('common.cancel') : t('profile.addFarm')}</span>
           </Button>
         </div>
 
@@ -920,7 +928,7 @@ export function ProfileAndFarmsPage({
         {showAddFarm && (
           <Card className="space-y-4 border-agri-500/40">
             <h3 className="font-display text-sm font-semibold text-ink-primary">
-              New Farm Record
+              {t('profile.newFarmRecord')}
             </h3>
             <form onSubmit={handleCreateFarm} className="space-y-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -928,7 +936,7 @@ export function ProfileAndFarmsPage({
                   type="text"
                   value={farmName}
                   onChange={(e) => setFarmName(e.target.value)}
-                  placeholder="Farm name (e.g., North Plot) *"
+                  placeholder={`${t('profile.newFarmRecord')} *`}
                   className="rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm"
                 />
                 <input
@@ -937,47 +945,47 @@ export function ProfileAndFarmsPage({
                   min="0.1"
                   value={farmArea}
                   onChange={(e) => setFarmArea(e.target.value)}
-                  placeholder="Area in acres *"
+                  placeholder="Acres *"
                   className="rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm"
                 />
                 <input
                   type="text"
                   value={farmVillage}
                   onChange={(e) => setFarmVillage(e.target.value)}
-                  placeholder="Village *"
+                  placeholder={`${t('auth.village')} *`}
                   className="rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm"
                 />
                 <input
                   type="text"
                   value={farmDistrict}
                   onChange={(e) => setFarmDistrict(e.target.value)}
-                  placeholder="District *"
+                  placeholder={`${t('auth.district')} *`}
                   className="rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm"
                 />
                 <input
                   type="text"
                   value={farmState}
                   onChange={(e) => setFarmState(e.target.value)}
-                  placeholder="State *"
+                  placeholder={`${t('auth.state')} *`}
                   className="rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm"
                 />
                 <input
                   type="text"
                   value={soilType}
                   onChange={(e) => setSoilType(e.target.value)}
-                  placeholder="Soil type (optional)"
+                  placeholder={t('common.optional')}
                   className="rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm"
                 />
                 <input
                   type="text"
                   value={irrigationSource}
                   onChange={(e) => setIrrigationSource(e.target.value)}
-                  placeholder="Irrigation source (optional)"
+                  placeholder={t('common.optional')}
                   className="rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm"
                 />
               </div>
               <Button type="submit" variant="primary" size="sm" isLoading={savingFarm}>
-                Save Farm
+                {t('profile.saveFarm')}
               </Button>
             </form>
           </Card>
@@ -985,16 +993,16 @@ export function ProfileAndFarmsPage({
 
         {farmsLoading ? (
           <Card className="py-8 text-center text-xs text-ink-muted">
-            Loading your farms...
+            {t('profile.loadingFarms')}
           </Card>
         ) : farms.length === 0 ? (
           <Card className="py-8 text-center space-y-2 bg-surface-muted/40">
             <Sprout className="mx-auto h-7 w-7 text-agri-600" />
             <p className="text-sm font-semibold text-ink-primary">
-              No Farms Added Yet
+              {t('profile.noFarmsTitle')}
             </p>
             <p className="text-xs text-ink-muted">
-              Add your farm plot to start tracking your crops.
+              {t('profile.noFarmsDesc')}
             </p>
           </Card>
         ) : (
@@ -1037,7 +1045,7 @@ export function ProfileAndFarmsPage({
                 {confirmDeleteFarmId === farm.id && (
                   <div className="rounded-xl border border-red-200 bg-red-50 p-3 space-y-2">
                     <p className="text-xs font-medium text-red-900">
-                      Delete &ldquo;{farm.farm_name}&rdquo; and all its crop records?
+                      {t('profile.confirmDeleteFarm', { name: farm.farm_name })}
                     </p>
                     <div className="flex gap-2">
                       <Button
@@ -1046,7 +1054,7 @@ export function ProfileAndFarmsPage({
                         size="sm"
                         onClick={() => setConfirmDeleteFarmId(null)}
                       >
-                        Cancel
+                        {t('common.cancel')}
                       </Button>
                       <Button
                         type="button"
@@ -1055,7 +1063,7 @@ export function ProfileAndFarmsPage({
                         className="bg-red-700 hover:bg-red-800"
                         onClick={() => void handleDeleteFarm(farm.id)}
                       >
-                        Confirm Delete
+                        {t('profile.confirmDeleteBtn')}
                       </Button>
                     </div>
                   </div>
@@ -1065,7 +1073,7 @@ export function ProfileAndFarmsPage({
                 <div className="space-y-2 border-t border-border-subtle pt-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-ink-primary">
-                      Crops ({farm.crops.length})
+                      {t('profile.cropsCount', { count: farm.crops.length })}
                     </span>
                     <button
                       type="button"
@@ -1076,7 +1084,7 @@ export function ProfileAndFarmsPage({
                       }
                       className="text-xs font-semibold text-forest-800 hover:underline cursor-pointer"
                     >
-                      {addingCropFarmId === farm.id ? 'Cancel' : '+ Add Crop'}
+                      {addingCropFarmId === farm.id ? t('common.cancel') : t('profile.addCrop')}
                     </button>
                   </div>
 
@@ -1090,21 +1098,21 @@ export function ProfileAndFarmsPage({
                           type="text"
                           value={cropName}
                           onChange={(e) => setCropName(e.target.value)}
-                          placeholder="Crop name *"
+                          placeholder={`${t('cropDoctor.cropLabel')} *`}
                           className="rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-xs"
                         />
                         <input
                           type="text"
                           value={cropVariety}
                           onChange={(e) => setCropVariety(e.target.value)}
-                          placeholder="Variety (optional)"
+                          placeholder={t('common.optional')}
                           className="rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-xs"
                         />
                         <input
                           type="text"
                           value={cropStage}
                           onChange={(e) => setCropStage(e.target.value)}
-                          placeholder="Growth stage (optional)"
+                          placeholder={t('cropDoctor.growthStage')}
                           className="rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-xs"
                         />
                         <input
@@ -1121,13 +1129,13 @@ export function ProfileAndFarmsPage({
                         size="sm"
                         isLoading={savingCrop}
                       >
-                        Save Crop
+                        {t('profile.saveCrop')}
                       </Button>
                     </form>
                   )}
 
                   {farm.crops.length === 0 ? (
-                    <p className="text-xs text-ink-muted">No crops recorded yet.</p>
+                    <p className="text-xs text-ink-muted">{t('profile.noCropsText')}</p>
                   ) : (
                     <ul className="space-y-1.5">
                       {farm.crops.map((crop) => (

@@ -3,6 +3,7 @@ import { AlertCircle, ArrowLeft, Eye, EyeOff, LogIn, Sprout } from 'lucide-react
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/i18n/LanguageContext';
 import type { RouteId } from '@/types/navigation';
 
 interface LoginPageProps {
@@ -13,6 +14,7 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
   const emailId = useId();
   const passwordId = useId();
   const { login } = useAuth();
+  const { t } = useLanguage();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,11 +27,11 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
     if (isSubmitting) return;
 
     if (!email.trim() || !email.includes('@')) {
-      setError('Please enter a valid email address.');
+      setError(t('auth.errEmail'));
       return;
     }
     if (!password) {
-      setError('Please enter your password.');
+      setError(t('auth.errPasswordRequired'));
       return;
     }
 
@@ -58,7 +60,7 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
         className="-ml-2"
       >
         <ArrowLeft className="h-4 w-4" />
-        <span>Back to Dashboard</span>
+        <span>{t('common.back')}</span>
       </Button>
 
       <Card className="p-6 sm:p-7 space-y-5">
@@ -68,11 +70,11 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
               <Sprout className="h-4 w-4" />
             </div>
             <h2 className="font-display text-xl font-bold text-ink-primary">
-              Farmer Sign In
+              {t('auth.loginHeading')}
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-ink-secondary">
-            Sign in to manage your farms, crop records, and marketplace listings.
+            {t('auth.loginDesc')}
           </p>
         </div>
 
@@ -82,7 +84,7 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
               htmlFor={emailId}
               className="block text-xs font-medium text-ink-primary"
             >
-              Email Address <span className="text-red-600">*</span>
+              {t('auth.email')} <span className="text-red-600">*</span>
             </label>
             <input
               id={emailId}
@@ -100,7 +102,7 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
               htmlFor={passwordId}
               className="block text-xs font-medium text-ink-primary"
             >
-              Password <span className="text-red-600">*</span>
+              {t('auth.password')} <span className="text-red-600">*</span>
             </label>
             <div className="relative">
               <input
@@ -109,7 +111,7 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
+                placeholder="••••••••"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white pl-3.5 pr-10 py-2.5 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
               <button
@@ -145,18 +147,18 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
             className="w-full"
           >
             <LogIn className="h-4 w-4" />
-            <span>Sign In</span>
+            <span>{t('common.signIn')}</span>
           </Button>
         </form>
 
         <p className="text-center text-xs text-ink-secondary border-t border-border-subtle pt-4">
-          New to Krishi-Kishan?{' '}
+          {t('auth.newUser')}{' '}
           <button
             type="button"
             onClick={() => onNavigate('register')}
             className="font-semibold text-forest-800 hover:underline cursor-pointer"
           >
-            Create a farmer account
+            {t('auth.createAccountLink')}
           </button>
         </p>
       </Card>

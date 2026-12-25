@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/i18n/LanguageContext';
 import type { FarmRecord } from '@/types/auth';
 import type { RouteId } from '@/types/navigation';
 
@@ -18,6 +19,7 @@ export function CropOverviewSection({
   onNavigate,
 }: CropOverviewSectionProps) {
   const { farmer } = useAuth();
+  const { t } = useLanguage();
   const allCrops = farms.flatMap((farm) =>
     farm.crops.map((crop) => ({ ...crop, farmName: farm.farm_name }))
   );
@@ -30,10 +32,12 @@ export function CropOverviewSection({
             id="crop-overview-heading"
             className="font-display text-lg font-semibold text-ink-primary"
           >
-            Your Farms &amp; Crops
+            {t('dashboard.farmsCropsTitle')}
           </h2>
           <Badge tone={farmer ? 'success' : 'neutral'}>
-            {farmer ? `${farms.length} Farms` : 'Sign In Required'}
+            {farmer
+              ? t('dashboard.farmsCount', { count: farms.length })
+              : t('dashboard.signInRequired')}
           </Badge>
         </div>
 
@@ -43,7 +47,7 @@ export function CropOverviewSection({
             onClick={() => onNavigate('profile')}
             className="inline-flex items-center gap-1 text-xs font-semibold text-forest-800 hover:text-agri-600 cursor-pointer"
           >
-            <span>Manage Farms &amp; Crops</span>
+            <span>{t('dashboard.manageFarmsCrops')}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         )}
@@ -53,10 +57,10 @@ export function CropOverviewSection({
         <Card className="py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-surface-muted/40">
           <div className="space-y-1">
             <p className="text-sm font-semibold text-ink-primary">
-              Sign in to view your personal farm &amp; crop records
+              {t('dashboard.signInCropsTitle')}
             </p>
             <p className="text-xs text-ink-secondary">
-              Your farms and crops are private to your authenticated account.
+              {t('dashboard.signInCropsDesc')}
             </p>
           </div>
           <Button
@@ -66,23 +70,23 @@ export function CropOverviewSection({
             onClick={() => onNavigate('login')}
             className="shrink-0"
           >
-            Sign In
+            {t('common.signIn')}
           </Button>
         </Card>
       ) : loading ? (
         <Card className="py-6 text-center text-xs text-ink-muted">
-          Loading your farm &amp; crop records...
+          {t('dashboard.loadingFarms')}
         </Card>
       ) : allCrops.length === 0 ? (
         <Card className="py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-surface-muted/40">
           <div className="space-y-1">
             <p className="text-sm font-semibold text-ink-primary">
               {farms.length === 0
-                ? 'No farms added yet'
-                : 'No crops recorded on your farms yet'}
+                ? t('dashboard.noFarmsYet')
+                : t('dashboard.noCropsYet')}
             </p>
             <p className="text-xs text-ink-secondary">
-              Add your farm plot and crops in Profile &amp; Farms to track them here.
+              {t('dashboard.addFarmPrompt')}
             </p>
           </div>
           <Button
@@ -93,7 +97,7 @@ export function CropOverviewSection({
             className="shrink-0"
           >
             <Plus className="h-4 w-4" />
-            <span>Add Farm / Crop</span>
+            <span>{t('dashboard.addFarmCropBtn')}</span>
           </Button>
         </Card>
       ) : (
@@ -123,24 +127,26 @@ export function CropOverviewSection({
 
                 <div className="mt-4 rounded-xl bg-surface-muted/70 px-3 py-2.5 border border-border-subtle/80">
                   <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                    Growing Stage
+                    {t('dashboard.growingStage')}
                   </p>
                   <p className="mt-0.5 text-sm font-medium text-ink-primary">
-                    {crop.growth_stage || 'Not specified'}
+                    {crop.growth_stage || t('dashboard.stageNotSpecified')}
                   </p>
                 </div>
               </div>
 
               <div className="mt-4 pt-3 border-t border-border-subtle flex items-center justify-between gap-2">
                 <p className="text-xs text-ink-secondary">
-                  {crop.sowing_date ? `Sown: ${crop.sowing_date}` : 'Saved crop record'}
+                  {crop.sowing_date
+                    ? t('dashboard.sownLabel', { date: crop.sowing_date })
+                    : t('dashboard.savedCropRecord')}
                 </p>
                 <button
                   type="button"
                   onClick={() => onNavigate('crop-doctor')}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-forest-800 hover:text-agri-600 shrink-0 cursor-pointer"
                 >
-                  <span>Check</span>
+                  <span>{t('dashboard.checkCrop')}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>

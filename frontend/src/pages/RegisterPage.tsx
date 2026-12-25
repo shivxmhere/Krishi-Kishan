@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/i18n/LanguageContext';
 import type { RouteId } from '@/types/navigation';
 
 interface RegisterPageProps {
@@ -22,6 +23,7 @@ export function RegisterPage({ onNavigate }: RegisterPageProps) {
   const passwordId = useId();
   const confirmId = useId();
   const { register } = useAuth();
+  const { t } = useLanguage();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -41,11 +43,11 @@ export function RegisterPage({ onNavigate }: RegisterPageProps) {
     if (isSubmitting) return;
 
     if (fullName.trim().length < 2) {
-      setError('Full name must be at least 2 characters.');
+      setError(t('auth.errNameMin'));
       return;
     }
     if (!email.trim() || !email.includes('@')) {
-      setError('Please enter a valid email address.');
+      setError(t('auth.errEmail'));
       return;
     }
     if (
@@ -53,13 +55,11 @@ export function RegisterPage({ onNavigate }: RegisterPageProps) {
       !/[A-Za-z]/.test(password) ||
       !/\d/.test(password)
     ) {
-      setError(
-        'Password must be at least 8 characters and include a letter and a number.'
-      );
+      setError(t('auth.errPasswordStrength'));
       return;
     }
     if (password !== confirmPassword) {
-      setError('Password and confirm password do not match.');
+      setError(t('auth.errPasswordMatch'));
       return;
     }
 
@@ -99,7 +99,7 @@ export function RegisterPage({ onNavigate }: RegisterPageProps) {
         className="-ml-2"
       >
         <ArrowLeft className="h-4 w-4" />
-        <span>Back to Dashboard</span>
+        <span>{t('common.back')}</span>
       </Button>
 
       <Card className="p-6 sm:p-7 space-y-5">
@@ -109,12 +109,11 @@ export function RegisterPage({ onNavigate }: RegisterPageProps) {
               <Sprout className="h-4 w-4" />
             </div>
             <h2 className="font-display text-xl font-bold text-ink-primary">
-              Create Farmer Account
+              {t('auth.registerHeading')}
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-ink-secondary">
-            Register once to save your farm plots, crop records, and marketplace
-            listings securely.
+            {t('auth.registerDesc')}
           </p>
         </div>
 
@@ -125,7 +124,7 @@ export function RegisterPage({ onNavigate }: RegisterPageProps) {
                 htmlFor={nameId}
                 className="block text-xs font-medium text-ink-primary"
               >
-                Full Name <span className="text-red-600">*</span>
+                {t('auth.fullName')} <span className="text-red-600">*</span>
               </label>
               <input
                 id={nameId}
@@ -143,7 +142,7 @@ export function RegisterPage({ onNavigate }: RegisterPageProps) {
                 htmlFor={emailId}
                 className="block text-xs font-medium text-ink-primary"
               >
-                Email Address <span className="text-red-600">*</span>
+                {t('auth.email')} <span className="text-red-600">*</span>
               </label>
               <input
                 id={emailId}
@@ -161,7 +160,7 @@ export function RegisterPage({ onNavigate }: RegisterPageProps) {
                 htmlFor={passwordId}
                 className="block text-xs font-medium text-ink-primary"
               >
-                Password <span className="text-red-600">*</span>
+                {t('auth.password')} <span className="text-red-600">*</span>
               </label>
               <div className="relative">
                 <input
@@ -170,7 +169,7 @@ export function RegisterPage({ onNavigate }: RegisterPageProps) {
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Min 8 chars, letter + number"
+                  placeholder="••••••••"
                   className="w-full rounded-xl border border-border-subtle bg-warm-white pl-3 pr-9 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
                 />
                 <button
@@ -193,7 +192,7 @@ export function RegisterPage({ onNavigate }: RegisterPageProps) {
                 htmlFor={confirmId}
                 className="block text-xs font-medium text-ink-primary"
               >
-                Confirm Password <span className="text-red-600">*</span>
+                {t('auth.confirmPassword')} <span className="text-red-600">*</span>
               </label>
               <input
                 id={confirmId}
@@ -201,59 +200,56 @@ export function RegisterPage({ onNavigate }: RegisterPageProps) {
                 autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Re-enter password"
+                placeholder="••••••••"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
               />
             </div>
 
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                Phone Number <span className="text-ink-muted font-normal">(Optional)</span>
+                {t('auth.phone')} <span className="text-ink-muted font-normal">{t('common.optional')}</span>
               </label>
               <input
                 type="tel"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
-                placeholder="e.g., +91 98XXXXXX10"
+                placeholder="+91 98XXXXXX10"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
               />
             </div>
 
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                Village <span className="text-ink-muted font-normal">(Optional)</span>
+                {t('auth.village')} <span className="text-ink-muted font-normal">{t('common.optional')}</span>
               </label>
               <input
                 type="text"
                 value={village}
                 onChange={(e) => setVillage(e.target.value)}
-                placeholder="e.g., Bilkisganj"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
               />
             </div>
 
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                District <span className="text-ink-muted font-normal">(Optional)</span>
+                {t('auth.district')} <span className="text-ink-muted font-normal">{t('common.optional')}</span>
               </label>
               <input
                 type="text"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                placeholder="e.g., Sehore"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
               />
             </div>
 
             <div className="space-y-1">
               <label className="block text-xs font-medium text-ink-primary">
-                State <span className="text-ink-muted font-normal">(Optional)</span>
+                {t('auth.state')} <span className="text-ink-muted font-normal">{t('common.optional')}</span>
               </label>
               <input
                 type="text"
                 value={stateName}
                 onChange={(e) => setStateName(e.target.value)}
-                placeholder="e.g., Madhya Pradesh"
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
               />
             </div>
@@ -277,18 +273,18 @@ export function RegisterPage({ onNavigate }: RegisterPageProps) {
             className="w-full"
           >
             <UserPlus className="h-4 w-4" />
-            <span>Create Account</span>
+            <span>{t('common.createAccount')}</span>
           </Button>
         </form>
 
         <p className="text-center text-xs text-ink-secondary border-t border-border-subtle pt-4">
-          Already have an account?{' '}
+          {t('auth.alreadyAccount')}{' '}
           <button
             type="button"
             onClick={() => onNavigate('login')}
             className="font-semibold text-forest-800 hover:underline cursor-pointer"
           >
-            Sign in here
+            {t('auth.signInHere')}
           </button>
         </p>
       </Card>

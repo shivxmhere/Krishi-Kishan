@@ -23,7 +23,9 @@ import {
   INITIAL_DEMO_NOTIFICATIONS,
   type NotificationDemoItem,
 } from '@/data/dashboardDemoData';
-import { ROUTE_META, type RouteId } from '@/types/navigation';
+import type { TranslationKey } from '@/i18n/en';
+import { useLanguage } from '@/i18n/LanguageContext';
+import type { RouteId } from '@/types/navigation';
 import { cn } from '@/utils/cn';
 
 interface AppShellProps {
@@ -34,24 +36,41 @@ interface AppShellProps {
 
 interface NavItem {
   id: RouteId;
-  label: string;
-  shortLabel: string;
+  labelKey: TranslationKey;
+  shortLabelKey: TranslationKey;
   icon: React.ComponentType<{ className?: string }>;
 }
 
 const PRIMARY_NAV: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', shortLabel: 'Home', icon: Compass },
-  { id: 'crop-doctor', label: 'AI Crop Doctor', shortLabel: 'Doctor', icon: Stethoscope },
-  { id: 'krishi-ai', label: 'Ask Krishi AI', shortLabel: 'Ask AI', icon: Bot },
-  { id: 'weather', label: 'Weather', shortLabel: 'Weather', icon: CloudSun },
-  { id: 'market', label: 'Market Intelligence', shortLabel: 'Market', icon: TrendingUp },
-  { id: 'farmer-connect', label: 'Farmer Connect', shortLabel: 'Connect', icon: Users },
+  { id: 'dashboard', labelKey: 'nav.dashboard', shortLabelKey: 'nav.dashboardShort', icon: Compass },
+  { id: 'crop-doctor', labelKey: 'nav.cropDoctor', shortLabelKey: 'nav.cropDoctorShort', icon: Stethoscope },
+  { id: 'krishi-ai', labelKey: 'nav.krishiAi', shortLabelKey: 'nav.krishiAiShort', icon: Bot },
+  { id: 'weather', labelKey: 'nav.weather', shortLabelKey: 'nav.weatherShort', icon: CloudSun },
+  { id: 'market', labelKey: 'nav.market', shortLabelKey: 'nav.marketShort', icon: TrendingUp },
+  { id: 'farmer-connect', labelKey: 'nav.farmerConnect', shortLabelKey: 'nav.farmerConnectShort', icon: Users },
 ];
 
 const MOBILE_BOTTOM_NAV: NavItem[] = PRIMARY_NAV.slice(0, 5);
 
+const ROUTE_HEADER_KEYS: Record<
+  RouteId,
+  { titleKey: TranslationKey; subtitleKey: TranslationKey }
+> = {
+  dashboard: { titleKey: 'route.dashboard.title', subtitleKey: 'route.dashboard.subtitle' },
+  'crop-doctor': { titleKey: 'route.cropDoctor.title', subtitleKey: 'route.cropDoctor.subtitle' },
+  'krishi-ai': { titleKey: 'route.krishiAi.title', subtitleKey: 'route.krishiAi.subtitle' },
+  weather: { titleKey: 'route.weather.title', subtitleKey: 'route.weather.subtitle' },
+  market: { titleKey: 'route.market.title', subtitleKey: 'route.market.subtitle' },
+  'farmer-connect': { titleKey: 'route.farmerConnect.title', subtitleKey: 'route.farmerConnect.subtitle' },
+  profile: { titleKey: 'route.profile.title', subtitleKey: 'route.profile.subtitle' },
+  login: { titleKey: 'route.login.title', subtitleKey: 'route.login.subtitle' },
+  register: { titleKey: 'route.register.title', subtitleKey: 'route.register.subtitle' },
+  architecture: { titleKey: 'route.architecture.title', subtitleKey: 'route.architecture.subtitle' },
+};
+
 export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
   const { farmer, logout } = useAuth();
+  const { language, setLanguage, isSyncingLanguage, t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -61,7 +80,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
 
   const headerActionsRef = useRef<HTMLDivElement>(null);
   const unreadCount = notifications.filter((n) => n.unread).length;
-  const currentMeta = ROUTE_META[activeRoute];
+  const headerKeys = ROUTE_HEADER_KEYS[activeRoute];
 
   const farmerLocation = farmer
     ? [farmer.village, farmer.district, farmer.state, farmer.country]
@@ -120,7 +139,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-forest-900 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg"
       >
-        Skip to main content
+        {t('common.skipToContent')}
       </a>
 
       {/* Desktop Sidebar */}
@@ -131,15 +150,15 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
           </div>
           <div>
             <p className="font-display text-base font-bold text-forest-950 leading-tight">
-              Krishi-Kishan
+              {t('app.name')}
             </p>
-            <p className="text-xs text-ink-muted">Your Smart Farming Companion</p>
+            <p className="text-xs text-ink-muted">{t('app.tagline')}</p>
           </div>
         </div>
 
         <nav aria-label="Primary Navigation" className="flex-1 px-3.5 py-5 space-y-1 overflow-y-auto">
           <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-            Farm Workspace
+            {t('nav.sectionWorkspace')}
           </p>
           {PRIMARY_NAV.map((item) => {
             const Icon = item.icon;
@@ -163,7 +182,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                     active ? 'text-agri-600' : 'text-ink-muted'
                   )}
                 />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{t(item.labelKey)}</span>
               </button>
             );
           })}
@@ -188,7 +207,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                   activeRoute === 'profile' ? 'text-agri-600' : 'text-ink-muted'
                 )}
               />
-              <span>Profile &amp; Farms</span>
+              <span>{t('nav.profileFarms')}</span>
             </button>
           )}
           <button
@@ -208,7 +227,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                 activeRoute === 'architecture' ? 'text-agri-600' : 'text-ink-muted'
               )}
             />
-            <span>System Status</span>
+            <span>{t('nav.systemStatus')}</span>
           </button>
         </div>
       </aside>
@@ -217,11 +236,11 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
       <div className="flex-1 flex flex-col lg:pl-68 min-w-0">
         {/* Top Header */}
         <header className="sticky top-0 z-20 border-b border-border-subtle bg-surface/95 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-3 min-w-0">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3 px-4 py-3 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <button
                 type="button"
-                aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-label={mobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
                 aria-expanded={mobileMenuOpen}
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
                 className="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface text-ink-primary hover:bg-surface-muted cursor-pointer"
@@ -231,19 +250,54 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
 
               <div className="min-w-0">
                 <h1 className="font-display text-base sm:text-lg font-bold text-ink-primary truncate">
-                  {currentMeta.title}
+                  {t(headerKeys.titleKey)}
                 </h1>
                 <p className="hidden sm:block text-xs text-ink-muted truncate">
-                  {currentMeta.subtitle}
+                  {t(headerKeys.subtitleKey)}
                 </p>
               </div>
             </div>
 
-            {/* Notification & Farmer Profile */}
-            <div ref={headerActionsRef} className="relative flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Language Switcher, Notification & Farmer Profile */}
+            <div ref={headerActionsRef} className="relative flex items-center gap-2 sm:gap-2.5 shrink-0">
+              <div
+                role="group"
+                aria-label={t('header.languageToggle')}
+                className="inline-flex items-center rounded-xl border border-border-subtle bg-surface-muted/70 p-0.5 text-xs font-semibold"
+              >
+                <button
+                  type="button"
+                  disabled={isSyncingLanguage}
+                  aria-pressed={language === 'en'}
+                  onClick={() => void setLanguage('en')}
+                  className={cn(
+                    'rounded-lg px-2 py-1 transition-colors cursor-pointer disabled:opacity-60',
+                    language === 'en'
+                      ? 'bg-forest-800 text-white shadow-xs'
+                      : 'text-ink-secondary hover:text-ink-primary'
+                  )}
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  disabled={isSyncingLanguage}
+                  aria-pressed={language === 'hi'}
+                  onClick={() => void setLanguage('hi')}
+                  className={cn(
+                    'rounded-lg px-2 py-1 transition-colors cursor-pointer disabled:opacity-60',
+                    language === 'hi'
+                      ? 'bg-forest-800 text-white shadow-xs'
+                      : 'text-ink-secondary hover:text-ink-primary'
+                  )}
+                >
+                  हिं
+                </button>
+              </div>
+
               <button
                 type="button"
-                aria-label="Toggle farm notifications"
+                aria-label={t('header.notifications')}
                 aria-expanded={notificationsOpen}
                 onClick={() => {
                   setNotificationsOpen((prev) => !prev);
@@ -254,7 +308,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
                   <span
-                    aria-label={`${unreadCount} unread notifications`}
+                    aria-label={`${unreadCount}`}
                     className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-agri-600 px-1 text-[10px] font-bold text-white"
                   >
                     {unreadCount}
@@ -265,7 +319,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
               {farmer ? (
                 <button
                   type="button"
-                  aria-label="Open farmer profile summary"
+                  aria-label={t('header.manageProfile')}
                   aria-expanded={profileOpen}
                   onClick={() => {
                     setProfileOpen((prev) => !prev);
@@ -294,7 +348,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                   className="inline-flex items-center gap-1.5 rounded-xl bg-forest-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-forest-900 transition-colors cursor-pointer"
                 >
                   <LogIn className="h-3.5 w-3.5" />
-                  <span>Sign In</span>
+                  <span>{t('common.signIn')}</span>
                 </button>
               )}
 
@@ -302,16 +356,16 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
               {notificationsOpen && (
                 <div
                   role="dialog"
-                  aria-label="Notifications"
+                  aria-label={t('header.notifications')}
                   className="absolute right-0 top-12 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-border-subtle bg-surface p-4 shadow-lg z-40"
                 >
                   <div className="flex items-center justify-between pb-3 border-b border-border-subtle">
                     <div>
                       <p className="font-display text-sm font-semibold text-ink-primary">
-                        Farm Alerts
+                        {t('header.notifications')}
                       </p>
                       <p className="text-[11px] text-ink-muted">
-                        Sample seasonal notifications
+                        {t('header.notificationsSample')}
                       </p>
                     </div>
                     {unreadCount > 0 && (
@@ -321,7 +375,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                         className="inline-flex items-center gap-1 text-xs font-medium text-agri-600 hover:text-forest-800 cursor-pointer"
                       >
                         <CheckCheck className="h-3.5 w-3.5" />
-                        <span>Mark read</span>
+                        <span>{t('header.markRead')}</span>
                       </button>
                     )}
                   </div>
@@ -338,14 +392,14 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-semibold text-ink-primary">
-                            {item.title}
+                            {language === 'hi' ? item.titleHi : item.title}
                           </span>
                           <span className="text-[10px] text-ink-muted shrink-0">
-                            {item.timeAgo}
+                            {language === 'hi' ? item.timeAgoHi : item.timeAgo}
                           </span>
                         </div>
                         <p className="mt-1 text-ink-secondary leading-relaxed">
-                          {item.detail}
+                          {language === 'hi' ? item.detailHi : item.detail}
                         </p>
                       </li>
                     ))}
@@ -357,7 +411,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
               {profileOpen && farmer && (
                 <div
                   role="dialog"
-                  aria-label="Farmer profile details"
+                  aria-label={t('header.manageProfile')}
                   className="absolute right-0 top-12 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-border-subtle bg-surface p-4 shadow-lg z-40"
                 >
                   <div className="flex items-center gap-3 pb-3 border-b border-border-subtle">
@@ -387,7 +441,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                         className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-left font-medium text-ink-primary hover:bg-surface-muted cursor-pointer"
                       >
                         <User className="h-3.5 w-3.5 text-agri-600" />
-                        <span>Manage Profile &amp; Farms</span>
+                        <span>{t('header.manageProfile')}</span>
                       </button>
                       <button
                         type="button"
@@ -395,7 +449,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                         className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-left font-medium text-red-700 hover:bg-red-50 cursor-pointer"
                       >
                         <LogOut className="h-3.5 w-3.5" />
-                        <span>Sign Out</span>
+                        <span>{t('common.signOut')}</span>
                       </button>
                     </div>
                   </div>
@@ -426,7 +480,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                     )}
                   >
                     <Icon className="h-4 w-4 shrink-0" />
-                    <span>{item.label}</span>
+                    <span>{t(item.labelKey)}</span>
                   </button>
                 );
               })}
@@ -442,7 +496,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                   )}
                 >
                   <User className="h-4 w-4 shrink-0" />
-                  <span>Profile &amp; Farms</span>
+                  <span>{t('nav.profileFarms')}</span>
                 </button>
               )}
               <button
@@ -456,7 +510,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                 )}
               >
                 <Activity className="h-4 w-4 shrink-0" />
-                <span>System Status</span>
+                <span>{t('nav.systemStatus')}</span>
               </button>
             </nav>
           )}
@@ -494,7 +548,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
                       active ? 'text-agri-600' : 'text-ink-muted'
                     )}
                   />
-                  <span className="truncate max-w-full px-1">{item.shortLabel}</span>
+                  <span className="truncate max-w-full px-1">{t(item.shortLabelKey)}</span>
                 </button>
               );
             })}

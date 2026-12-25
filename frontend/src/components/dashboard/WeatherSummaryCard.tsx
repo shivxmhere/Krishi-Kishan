@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { DEMO_WEATHER } from '@/data/dashboardDemoData';
+import { useLanguage } from '@/i18n/LanguageContext';
 import type { RouteId } from '@/types/navigation';
 
 interface WeatherSummaryCardProps {
@@ -10,6 +11,8 @@ interface WeatherSummaryCardProps {
 }
 
 export function WeatherSummaryCard({ onNavigate }: WeatherSummaryCardProps) {
+  const { language, t } = useLanguage();
+
   return (
     <Card className="flex flex-col justify-between bg-gradient-to-br from-surface to-agri-50/40">
       <div>
@@ -17,12 +20,12 @@ export function WeatherSummaryCard({ onNavigate }: WeatherSummaryCardProps) {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="font-display text-lg font-semibold text-ink-primary">
-                Field Weather
+                {t('dashboard.weatherCardTitle')}
               </h2>
-              <Badge tone="neutral">Demo Data</Badge>
+              <Badge tone="neutral">{t('dashboard.demoData')}</Badge>
             </div>
             <p className="mt-0.5 text-xs text-ink-muted">
-              {DEMO_WEATHER.location}
+              {language === 'hi' ? 'सीहोर, म.प्र. (डेमो)' : DEMO_WEATHER.location}
             </p>
           </div>
 
@@ -36,7 +39,8 @@ export function WeatherSummaryCard({ onNavigate }: WeatherSummaryCardProps) {
             {DEMO_WEATHER.temperatureC}°C
           </span>
           <span className="text-sm font-medium text-ink-secondary">
-            {DEMO_WEATHER.condition} · Feels like {DEMO_WEATHER.feelsLikeC}°C
+            {language === 'hi' ? 'साफ व हल्का' : DEMO_WEATHER.condition} ·{' '}
+            {t('dashboard.feelsLike')} {DEMO_WEATHER.feelsLikeC}°C
           </span>
         </div>
 
@@ -44,7 +48,7 @@ export function WeatherSummaryCard({ onNavigate }: WeatherSummaryCardProps) {
           <div className="rounded-xl bg-surface p-2.5 border border-border-subtle">
             <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">
               <Droplets className="h-3.5 w-3.5 text-sky-600" />
-              <span>Humidity</span>
+              <span>{t('dashboard.humidity')}</span>
             </div>
             <p className="mt-1 font-display text-sm font-semibold text-ink-primary">
               {DEMO_WEATHER.humidityPercent}%
@@ -54,7 +58,7 @@ export function WeatherSummaryCard({ onNavigate }: WeatherSummaryCardProps) {
           <div className="rounded-xl bg-surface p-2.5 border border-border-subtle">
             <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">
               <CloudRain className="h-3.5 w-3.5 text-sky-600" />
-              <span>Rainfall</span>
+              <span>{t('dashboard.rainfall')}</span>
             </div>
             <p className="mt-1 font-display text-sm font-semibold text-ink-primary">
               {DEMO_WEATHER.rainfallMm} mm
@@ -64,7 +68,7 @@ export function WeatherSummaryCard({ onNavigate }: WeatherSummaryCardProps) {
           <div className="rounded-xl bg-surface p-2.5 border border-border-subtle">
             <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">
               <Wind className="h-3.5 w-3.5 text-agri-600" />
-              <span>Wind</span>
+              <span>{t('dashboard.wind')}</span>
             </div>
             <p className="mt-1 font-display text-sm font-semibold text-ink-primary">
               {DEMO_WEATHER.windKmh} km/h {DEMO_WEATHER.windDirection}
@@ -73,7 +77,9 @@ export function WeatherSummaryCard({ onNavigate }: WeatherSummaryCardProps) {
         </div>
 
         <p className="mt-3.5 text-xs text-ink-secondary leading-relaxed">
-          {DEMO_WEATHER.advisory}
+          {language === 'hi'
+            ? 'हवा हल्की और पत्तियां सूखी हैं — सुबह खेत निरीक्षण के लिए उपयुक्त समय।'
+            : DEMO_WEATHER.advisory}
         </p>
       </div>
 
@@ -84,7 +90,7 @@ export function WeatherSummaryCard({ onNavigate }: WeatherSummaryCardProps) {
           className="w-full justify-between"
           onClick={() => onNavigate('weather')}
         >
-          <span>Check Live Local Weather</span>
+          <span>{t('dashboard.weatherCheckLive')}</span>
           <ArrowRight className="h-3.5 w-3.5" />
         </Button>
       </div>

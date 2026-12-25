@@ -24,7 +24,15 @@ import {
   sendKrishiChat,
   type AIChatHistoryItem,
 } from '@/services/aiService';
+import { useLanguage } from '@/i18n/LanguageContext';
 import type { RouteId } from '@/types/navigation';
+
+const SUGGESTED_QUESTIONS_HI = [
+  'गेहूँ की पैदावार कैसे बढ़ाई जा सकती है?',
+  'अगर फसल के पत्ते पीले पड़ रहे हों तो क्या करें?',
+  'अगले मौसम के लिए खेत की तैयारी कैसे करें?',
+  'सिंचाई में पानी की बचत कैसे करें?',
+];
 
 interface KrishiAiPageProps {
   onNavigate: (route: RouteId) => void;
@@ -38,6 +46,7 @@ function formatTime(): string {
 }
 
 export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
+  const { language, t } = useLanguage();
   const inputId = useId();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
@@ -76,7 +85,7 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
 
     const trimmed = rawText.trim();
     if (trimmed.length < 2) {
-      setInputError('Please enter at least 2 characters before sending.');
+      setInputError(t('aiChat.errMinChars'));
       return;
     }
 
@@ -102,7 +111,12 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
     abortRef.current = controller;
 
     try {
-      const res = await sendKrishiChat(trimmed, historySnapshot, controller.signal);
+      const res = await sendKrishiChat(
+        trimmed,
+        historySnapshot,
+        language,
+        controller.signal
+      );
       if (res.status === 'unavailable' || !res.direct_answer) {
         setProviderError({
           message:
@@ -191,11 +205,11 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
           className="-ml-2"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Farmer Dashboard</span>
+          <span>{t('common.backToDashboard')}</span>
         </Button>
 
         <div className="flex items-center gap-2">
-          <Badge tone="success">Backend AI Assistant</Badge>
+          <Badge tone="success">{t('aiChat.badge')}</Badge>
           {messages.length > 0 && (
             <Button
               type="button"
@@ -204,7 +218,7 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
               onClick={handleResetConversation}
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Clear Chat</span>
+              <span>{t('aiChat.clearChat')}</span>
             </Button>
           )}
         </div>
@@ -218,13 +232,11 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
               <Bot className="h-4 w-4" />
             </div>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-ink-primary">
-              Krishi AI Assistant
+              {t('aiChat.title')}
             </h2>
           </div>
           <p className="text-sm text-ink-secondary leading-relaxed">
-            Ask practical questions about crop care, soil preparation, irrigation,
-            disease precautions, and post-harvest storage. Powered by the backend AI
-            service.
+            {t('aiChat.intro')}
           </p>
         </div>
       </Card>
@@ -234,7 +246,7 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
         <div
           role="log"
           aria-live="polite"
-          aria-label="Conversation history"
+          aria-label={t('aiChat.title')}
           className="min-h-[340px] max-h-[520px] overflow-y-auto p-4 sm:p-6 space-y-5 bg-surface-muted/30"
         >
           {messages.length === 0 ? (
@@ -244,20 +256,19 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
               </div>
               <div className="space-y-1.5 max-w-md">
                 <h3 className="font-display text-base font-semibold text-ink-primary">
-                  Start a Farming Conversation
+                  {t('aiChat.emptyTitle')}
                 </h3>
                 <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
-                  Tap any suggested question below or type your own question in the
-                  message box.
+                  {t('aiChat.emptyDesc')}
                 </p>
               </div>
 
               <div className="w-full max-w-2xl">
                 <p className="text-xs font-medium text-ink-muted mb-2.5">
-                  Suggested Questions
+                  {t('aiChat.suggestedTitle')}
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
-                  {SUGGESTED_QUESTIONS.map((question) => (
+                  {(language === 'hi' ? SUGGESTED_QUESTIONS_HI : SUGGESTED_QUESTIONS).map((question) => (
                     <button
                       key={question}
                       type="button"
@@ -283,7 +294,7 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
                     <Sparkles className="h-4 w-4 animate-pulse" />
                   </div>
                   <div className="rounded-2xl border border-border-subtle bg-surface px-4 py-2.5">
-                    Generating response from backend AI...
+                    {t('aiChat.generating')}
                   </div>
                 </div>
               )}
@@ -297,7 +308,7 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
                     <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-amber-700" />
                     <div className="space-y-1">
                       <p className="text-xs font-semibold text-amber-950">
-                        AI Provider Unavailable
+                        {t('aiChat.unavailable')}
                       </p>
                       <p className="text-xs text-amber-900 leading-relaxed">
                         {providerError.message}
@@ -314,7 +325,7 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
                       }
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
-                      <span>Retry</span>
+                      <span>{t('common.retry')}</span>
                     </Button>
                     <Button
                       type="button"
@@ -322,7 +333,7 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
                       size="sm"
                       onClick={handleUseDemoForLastQuestion}
                     >
-                      <span>Use Local Demo Preview</span>
+                      <span>{t('aiChat.useDemoPreview')}</span>
                     </Button>
                   </div>
                 </div>
@@ -337,9 +348,9 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
         {messages.length > 0 && (
           <div className="border-t border-border-subtle bg-surface px-4 py-2.5 flex items-center gap-2 overflow-x-auto">
             <span className="text-[11px] font-medium text-ink-muted shrink-0">
-              Try next:
+              {t('aiChat.tryNext')}
             </span>
-            {SUGGESTED_QUESTIONS.slice(0, 4).map((question) => (
+            {(language === 'hi' ? SUGGESTED_QUESTIONS_HI : SUGGESTED_QUESTIONS).slice(0, 4).map((question) => (
               <button
                 key={question}
                 type="button"
@@ -371,7 +382,7 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
           <div className="flex flex-col sm:flex-row gap-2.5 sm:items-end">
             <div className="flex-1">
               <label htmlFor={inputId} className="sr-only">
-                Ask a farming question
+                {t('aiChat.title')}
               </label>
               <textarea
                 id={inputId}
@@ -382,7 +393,7 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
                   if (inputError) setInputError(null);
                 }}
                 onKeyDown={handleKeyDown}
-                placeholder="Ask a farming question (Enter to send, Shift+Enter for new line)..."
+                placeholder={t('aiChat.inputPlaceholder')}
                 maxLength={600}
                 className="w-full resize-none rounded-xl border border-border-subtle bg-warm-white px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted focus:border-agri-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/30"
               />
@@ -394,17 +405,17 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
               size="md"
               disabled={isResponding}
               isLoading={isResponding}
-              aria-label="Send question"
+              aria-label={t('aiChat.send')}
               className="sm:h-[62px] sm:px-5 shrink-0"
             >
               <Send className="h-4 w-4" />
-              <span>Send</span>
+              <span>{t('aiChat.send')}</span>
             </Button>
           </div>
 
           <div className="flex items-center justify-between text-[11px] text-ink-muted">
             <span>
-              Conversations are not stored permanently; responses route through FastAPI.
+              {t('aiChat.footerNote')}
             </span>
             <span>{draft.length}/600</span>
           </div>

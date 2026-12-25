@@ -12,6 +12,7 @@ import {
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { fetchHealthStatus, type HealthResponse } from '@/services/healthService';
 
 interface HealthState {
@@ -21,6 +22,7 @@ interface HealthState {
 }
 
 export function ArchitecturePage() {
+  const { t } = useLanguage();
   const [health, setHealth] = useState<HealthState>({
     loading: true,
     data: null,
@@ -55,24 +57,24 @@ export function ArchitecturePage() {
           <div className="flex items-center gap-2">
             <Badge tone="success">Foundation Ready</Badge>
             {health.loading ? (
-              <Badge tone="neutral">Checking API...</Badge>
+              <Badge tone="neutral">{t('status.checkingApi')}</Badge>
             ) : isHealthy ? (
               <Badge tone="success">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                API Online
+                {t('status.apiOnline')}
               </Badge>
             ) : (
               <Badge tone="danger">
                 <WifiOff className="h-3.5 w-3.5" />
-                API Offline
+                {t('status.apiOffline')}
               </Badge>
             )}
           </div>
           <h2 className="font-display text-2xl font-bold text-ink-primary">
-            Krishi-Kishan System Status &amp; Architecture
+            {t('status.title')}
           </h2>
           <p className="text-sm text-ink-secondary max-w-2xl">
-            Live backend connectivity probe and clean client-server architecture overview.
+            {t('status.subtitle')}
           </p>
         </div>
 
@@ -83,7 +85,7 @@ export function ArchitecturePage() {
           isLoading={health.loading}
         >
           <RefreshCw className="h-4 w-4" />
-          <span>Re-check Backend</span>
+          <span>{t('status.recheck')}</span>
         </Button>
       </div>
 

@@ -12,6 +12,7 @@ import {
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/i18n/LanguageContext';
 import {
   fetchOwnerEnquiries,
   submitEnquiry,
@@ -36,6 +37,8 @@ export function ListingDetailModal({
 }: ListingDetailModalProps) {
   const titleId = useId();
   const { farmer } = useAuth();
+  const { language, t } = useLanguage();
+  const isHi = language === 'hi';
   const isOwner = Boolean(farmer && listing.farmer_id === farmer.id);
 
   const [buyerName, setBuyerName] = useState('');
@@ -73,19 +76,19 @@ export function ListingDetailModal({
 
     const qty = Number(requestedQuantity);
     if (buyerName.trim().length < 2) {
-      setFormError('Please enter your name (at least 2 characters).');
+      setFormError(isHi ? 'कृपया अपना नाम दर्ज करें (कम से कम 2 अक्षर)।' : 'Please enter your name (at least 2 characters).');
       return;
     }
     if (contactDetails.trim().length < 5) {
-      setFormError('Please enter valid contact details (phone or email).');
+      setFormError(isHi ? 'कृपया मान्य संपर्क विवरण (फ़ोन या ईमेल) दर्ज करें।' : 'Please enter valid contact details (phone or email).');
       return;
     }
     if (!requestedQuantity.trim() || !Number.isFinite(qty) || qty <= 0) {
-      setFormError('Requested quantity must be a positive number.');
+      setFormError(isHi ? 'अनुरोधित मात्रा धनात्मक संख्या होनी चाहिए।' : 'Requested quantity must be a positive number.');
       return;
     }
     if (message.trim().length < 5) {
-      setFormError('Please include a short message (at least 5 characters).');
+      setFormError(isHi ? 'कृपया एक संक्षिप्त संदेश लिखें (कम से कम 5 अक्षर)।' : 'Please include a short message (at least 5 characters).');
       return;
     }
 
@@ -251,14 +254,15 @@ export function ListingDetailModal({
           <div className="flex items-center gap-2">
             <MessageSquare className="h-4 w-4 text-agri-600" />
             <h3 className="font-display text-base font-semibold text-ink-primary">
-              Send Buyer Enquiry
+              {t('marketplace.sendEnquiry')}
             </h3>
           </div>
 
           {listing.status !== 'available' ? (
             <p className="rounded-xl bg-surface-muted px-3.5 py-2.5 text-xs text-ink-secondary">
-              This listing is currently marked as unavailable and is not accepting new
-              enquiries.
+              {isHi
+                ? 'यह लिस्टिंग वर्तमान में अनुपलब्ध है और नई पूछताछ स्वीकार नहीं कर रही है।'
+                : 'This listing is currently marked as unavailable and is not accepting new enquiries.'}
             </p>
           ) : submittedEnquiry ? (
             <div
@@ -267,7 +271,11 @@ export function ListingDetailModal({
             >
               <div className="flex items-center gap-2 text-sm font-semibold text-forest-900">
                 <CheckCircle2 className="h-4 w-4 text-agri-600" />
-                <span>Enquiry Saved (#{submittedEnquiry.id})</span>
+                <span>
+                  {isHi
+                    ? `पूछताछ सहेजी गई (#${submittedEnquiry.id})`
+                    : `Enquiry Saved (#${submittedEnquiry.id})`}
+                </span>
               </div>
               <p className="text-xs text-forest-900/90 leading-relaxed">
                 {submittedEnquiry.delivery_note}
@@ -278,7 +286,7 @@ export function ListingDetailModal({
                 size="sm"
                 onClick={() => setSubmittedEnquiry(null)}
               >
-                Send Another Enquiry
+                {isHi ? 'एक और पूछताछ भेजें' : 'Send Another Enquiry'}
               </Button>
             </div>
           ) : (
@@ -288,7 +296,7 @@ export function ListingDetailModal({
                   type="text"
                   value={buyerName}
                   onChange={(e) => setBuyerName(e.target.value)}
-                  placeholder="Buyer name *"
+                  placeholder={isHi ? 'खरीदार का नाम *' : 'Buyer name *'}
                   aria-label="Buyer name"
                   className="rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
                 />
@@ -296,7 +304,7 @@ export function ListingDetailModal({
                   type="text"
                   value={contactDetails}
                   onChange={(e) => setContactDetails(e.target.value)}
-                  placeholder="Phone or email *"
+                  placeholder={isHi ? 'फ़ोन या ईमेल *' : 'Phone or email *'}
                   aria-label="Contact details"
                   className="rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
                 />
@@ -306,7 +314,7 @@ export function ListingDetailModal({
                   min="0.01"
                   value={requestedQuantity}
                   onChange={(e) => setRequestedQuantity(e.target.value)}
-                  placeholder={`Qty (${listing.quantity_unit}) *`}
+                  placeholder={`${isHi ? 'मात्रा' : 'Qty'} (${listing.quantity_unit}) *`}
                   aria-label="Requested quantity"
                   className="rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
                 />
@@ -316,7 +324,11 @@ export function ListingDetailModal({
                 rows={2}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Write your enquiry message (pickup timing, quality questions)..."
+                placeholder={
+                  isHi
+                    ? 'अपना संदेश लिखें (पिकअप समय, गुणवत्ता आदि)...'
+                    : 'Write your enquiry message (pickup timing, quality questions)...'
+                }
                 aria-label="Enquiry message"
                 maxLength={600}
                 className="w-full rounded-xl border border-border-subtle bg-warm-white px-3 py-2 text-sm text-ink-primary focus:border-agri-600 focus:bg-surface focus:outline-none"
@@ -334,7 +346,7 @@ export function ListingDetailModal({
 
               <Button type="submit" variant="primary" size="md" isLoading={isSubmitting}>
                 <Send className="h-4 w-4" />
-                <span>Submit Enquiry</span>
+                <span>{t('marketplace.submitEnquiry')}</span>
               </Button>
             </form>
           )}

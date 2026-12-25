@@ -11,6 +11,7 @@ import {
   formatFileSize,
   validateCropImage,
 } from '@/data/cropDoctorDemoData';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { cn } from '@/utils/cn';
 
 interface CropImageUploaderProps {
@@ -22,6 +23,7 @@ export function CropImageUploader({
   selectedFile,
   onFileSelect,
 }: CropImageUploaderProps) {
+  const { t } = useLanguage();
   const inputId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -95,10 +97,10 @@ export function CropImageUploader({
           htmlFor={inputId}
           className="text-sm font-semibold text-ink-primary"
         >
-          Crop Photograph <span className="font-normal text-ink-muted">(Optional)</span>
+          {t('cropDoctor.photoLabel')} <span className="font-normal text-ink-muted">{t('common.optional')}</span>
         </label>
         <span className="text-xs text-ink-muted">
-          JPG, JPEG, PNG, WEBP · Max 5 MB
+          {t('cropDoctor.photoLimits')}
         </span>
       </div>
 
@@ -132,11 +134,10 @@ export function CropImageUploader({
             <UploadCloud className="h-6 w-6" />
           </div>
           <p className="mt-3 font-display text-sm font-semibold text-ink-primary">
-            Drag &amp; drop a leaf or crop photo here
+            {t('cropDoctor.dropTitle')}
           </p>
           <p className="mt-1 text-xs text-ink-secondary max-w-sm">
-            Clear daylight photos of affected leaves, stems, or patches work best.
-            Stored locally in your browser only.
+            {t('cropDoctor.dropDesc')}
           </p>
           <div className="mt-4">
             <Button
@@ -149,7 +150,7 @@ export function CropImageUploader({
               }}
             >
               <ImagePlus className="h-4 w-4" />
-              <span>Browse Files</span>
+              <span>{t('cropDoctor.browseFiles')}</span>
             </Button>
           </div>
         </div>
@@ -181,7 +182,7 @@ export function CropImageUploader({
                 onClick={() => fileInputRef.current?.click()}
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                <span>Replace</span>
+                <span>{t('cropDoctor.replace')}</span>
               </Button>
               <Button
                 type="button"
@@ -191,7 +192,7 @@ export function CropImageUploader({
                 className="text-red-700 hover:bg-red-50 hover:text-red-800"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                <span>Remove</span>
+                <span>{t('cropDoctor.remove')}</span>
               </Button>
             </div>
           </div>

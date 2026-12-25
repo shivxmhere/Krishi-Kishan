@@ -7,7 +7,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 LocationSource = Literal["manual", "detected"]
-SupportedLanguage = Literal["en", "hi", "mr", "pa", "gu", "ta", "te", "bn", "kn"]
+SupportedLanguage = Literal["en", "hi"]
 
 EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 

@@ -2,6 +2,8 @@ import React from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { en } from '@/i18n/en';
+import { hi } from '@/i18n/hi';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -19,6 +21,11 @@ export class ErrorBoundary extends React.Component<
 
   render() {
     if (this.state.hasError) {
+      const isHindi =
+        typeof document !== 'undefined' &&
+        document.documentElement.lang === 'hi';
+      const dict = isHindi ? hi : en;
+
       return (
         <div className="min-h-screen bg-warm-white flex items-center justify-center p-4">
           <Card className="max-w-md w-full p-6 text-center space-y-4">
@@ -26,10 +33,10 @@ export class ErrorBoundary extends React.Component<
               <AlertTriangle className="h-6 w-6" />
             </div>
             <h1 className="font-display text-lg font-bold text-ink-primary">
-              Something went wrong
+              {dict['common.errorGeneric']}
             </h1>
             <p className="text-xs sm:text-sm text-ink-secondary">
-              An unexpected interface error occurred. Reload the page to continue.
+              {dict['common.errorReload']}
             </p>
             <Button
               type="button"
@@ -38,7 +45,7 @@ export class ErrorBoundary extends React.Component<
               className="w-full"
             >
               <RefreshCw className="h-4 w-4" />
-              <span>Reload Application</span>
+              <span>{dict['common.reloadPage']}</span>
             </Button>
           </Card>
         </div>

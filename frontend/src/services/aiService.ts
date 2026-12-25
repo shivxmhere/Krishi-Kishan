@@ -1,3 +1,5 @@
+import type { SupportedLanguage } from '../types/auth';
+
 export type AIServiceReason =
   | 'api_key_missing'
   | 'provider_timeout'
@@ -111,6 +113,7 @@ async function extractErrorDetail(response: Response): Promise<string> {
 export async function sendKrishiChat(
   message: string,
   history: AIChatHistoryItem[],
+  language: SupportedLanguage = 'en',
   signal?: AbortSignal
 ): Promise<AIChatResponse> {
   const response = await fetchWithTimeout(
@@ -121,7 +124,7 @@ export async function sendKrishiChat(
         Accept: 'application/json',
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ message, history }),
+      body: JSON.stringify({ message, history, language }),
     },
     signal
   );
@@ -139,6 +142,7 @@ export interface CropAnalysisRequestParams {
   location?: string;
   symptoms?: string;
   imageFile?: File | null;
+  language?: SupportedLanguage;
 }
 
 export async function analyzeCropWithAI(
@@ -147,6 +151,7 @@ export async function analyzeCropWithAI(
 ): Promise<CropAnalysisApiResponse> {
   const formData = new FormData();
   formData.append('crop', params.crop);
+  formData.append('language', params.language ?? 'en');
   if (params.growthStage?.trim()) {
     formData.append('growth_stage', params.growthStage.trim());
   }

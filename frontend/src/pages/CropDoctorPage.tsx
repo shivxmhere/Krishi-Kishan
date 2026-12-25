@@ -23,13 +23,21 @@ import {
   type CropOption,
 } from '@/data/cropDoctorDemoData';
 import { analyzeCropWithAI } from '@/services/aiService';
+import { useLanguage } from '@/i18n/LanguageContext';
 import type { RouteId } from '@/types/navigation';
+
+const SYMPTOM_EXAMPLES_HI = [
+  'पत्तियों पर पीले धब्बे और किनारे सूख रहे हैं',
+  'पत्तियों की निचली सतह पर सफेद पाउडर जैसी परत',
+  'नमी के बावजूद पौधे मुरझा रहे हैं और तना सड़ रहा है',
+];
 
 interface CropDoctorPageProps {
   onNavigate: (route: RouteId) => void;
 }
 
 export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
+  const { language, t } = useLanguage();
   const cropId = useId();
   const stageId = useId();
   const locationId = useId();
@@ -64,14 +72,20 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
     if (isAnalysing) return;
 
     if (!crop) {
-      setFormError('Please select a crop before running analysis.');
+      setFormError(
+        language === 'hi'
+          ? 'विश्लेषण चलाने से पहले कृपया फसल चुनें।'
+          : 'Please select a crop before running analysis.'
+      );
       return;
     }
 
     const trimmedSymptoms = symptoms.trim();
     if (!selectedFile && trimmedSymptoms.length < 8) {
       setFormError(
-        'Please either upload a crop photograph or describe the visible symptoms (at least 8 characters).'
+        language === 'hi'
+          ? 'कृपया फसल की फोटो अपलोड करें या दिख रहे लक्षण लिखें (कम से कम 8 अक्षर)।'
+          : 'Please either upload a crop photograph or describe the visible symptoms (at least 8 characters).'
       );
       return;
     }
@@ -93,6 +107,7 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
           location,
           symptoms: trimmedSymptoms,
           imageFile: selectedFile,
+          language,
         },
         controller.signal
       );
@@ -163,13 +178,13 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
           className="-ml-2"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Farmer Dashboard</span>
+          <span>{t('common.backToDashboard')}</span>
         </Button>
 
         {analysisResult?.kind === 'demo' ? (
-          <Badge tone="warning">Demo Preview</Badge>
+          <Badge tone="warning">{t('cropDoctor.badgeDemo')}</Badge>
         ) : (
-          <Badge tone="success">Backend AI Vision &amp; Symptoms</Badge>
+          <Badge tone="success">{t('cropDoctor.badgeAi')}</Badge>
         )}
       </div>
 
@@ -181,13 +196,11 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
               <Stethoscope className="h-4 w-4" />
             </div>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-ink-primary">
-              AI Crop Doctor
+              {t('cropDoctor.title')}
             </h2>
           </div>
           <p className="text-sm text-ink-secondary leading-relaxed">
-            Upload a clear photograph of an affected leaf or plant and describe what you
-            see in the field. Your submission is analysed securely by the backend AI
-            service.
+            {t('cropDoctor.intro')}
           </p>
         </div>
       </Card>
@@ -208,7 +221,7 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
 
             <div className="space-y-4">
               <h3 className="font-display text-base font-semibold text-ink-primary">
-                Crop &amp; Symptom Details
+                {t('cropDoctor.detailsHeading')}
               </h3>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -217,7 +230,7 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
                     htmlFor={cropId}
                     className="block text-sm font-medium text-ink-primary"
                   >
-                    Crop <span className="text-red-600">*</span>
+                    {t('cropDoctor.cropLabel')} <span className="text-red-600">*</span>
                   </label>
                   <select
                     id={cropId}
@@ -228,7 +241,7 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
                     }}
                     className="w-full rounded-xl border border-border-subtle bg-surface px-3 py-2.5 text-sm text-ink-primary focus:border-agri-600 focus:outline-none focus:ring-2 focus:ring-agri-500/30"
                   >
-                    <option value="">Select your crop</option>
+                    <option value="">{t('cropDoctor.selectCrop')}</option>
                     {CROP_OPTIONS.map((option) => (
                       <option key={option} value={option}>
                         {option}
@@ -242,8 +255,8 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
                     htmlFor={stageId}
                     className="block text-sm font-medium text-ink-primary"
                   >
-                    Growth Stage{' '}
-                    <span className="font-normal text-ink-muted">(Optional)</span>
+                    {t('cropDoctor.growthStage')}{' '}
+                    <span className="font-normal text-ink-muted">{t('common.optional')}</span>
                   </label>
                   <select
                     id={stageId}
@@ -251,7 +264,7 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
                     onChange={(e) => setGrowthStage(e.target.value)}
                     className="w-full rounded-xl border border-border-subtle bg-surface px-3 py-2.5 text-sm text-ink-primary focus:border-agri-600 focus:outline-none focus:ring-2 focus:ring-agri-500/30"
                   >
-                    <option value="">Not specified</option>
+                    <option value="">{language === 'hi' ? 'निर्दिष्ट नहीं' : 'Not specified'}</option>
                     {GROWTH_STAGE_OPTIONS.map((stage) => (
                       <option key={stage} value={stage}>
                         {stage}
@@ -266,15 +279,15 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
                   htmlFor={locationId}
                   className="block text-sm font-medium text-ink-primary"
                 >
-                  Village / District{' '}
-                  <span className="font-normal text-ink-muted">(Optional)</span>
+                  {t('auth.village')} / {t('auth.district')}{' '}
+                  <span className="font-normal text-ink-muted">{t('common.optional')}</span>
                 </label>
                 <input
                   id={locationId}
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  placeholder="e.g., Sehore, Madhya Pradesh"
+                  placeholder="Sehore, Madhya Pradesh"
                   maxLength={100}
                   className="w-full rounded-xl border border-border-subtle bg-surface px-3 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted focus:border-agri-600 focus:outline-none focus:ring-2 focus:ring-agri-500/30"
                 />
@@ -285,9 +298,9 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
                   htmlFor={symptomsId}
                   className="block text-sm font-medium text-ink-primary"
                 >
-                  Describe Visible Symptoms{' '}
+                  {t('cropDoctor.symptomsLabel')}{' '}
                   <span className="font-normal text-ink-muted">
-                    (Required if no photo)
+                    {t('cropDoctor.requiredIfNoPhoto')}
                   </span>
                 </label>
                 <textarea
@@ -298,17 +311,17 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
                     setSymptoms(e.target.value);
                     setFormError(null);
                   }}
-                  placeholder="Describe colour changes, spots, curling, insects, or wilting..."
+                  placeholder={t('cropDoctor.symptomsPlaceholder')}
                   maxLength={600}
                   className="w-full rounded-xl border border-border-subtle bg-surface px-3 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted focus:border-agri-600 focus:outline-none focus:ring-2 focus:ring-agri-500/30"
                 />
 
                 <div className="space-y-1.5">
                   <p className="text-xs text-ink-muted">
-                    Try a sample symptom description:
+                    {t('cropDoctor.tryExample')}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
-                    {SYMPTOM_EXAMPLES.map((example) => (
+                    {(language === 'hi' ? SYMPTOM_EXAMPLES_HI : SYMPTOM_EXAMPLES).map((example) => (
                       <button
                         key={example}
                         type="button"
@@ -342,7 +355,7 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
                 className="flex-1 sm:flex-none"
               >
                 <Sparkles className="h-4 w-4" />
-                <span>{isAnalysing ? 'Analysing Crop...' : 'Analyse Crop'}</span>
+                <span>{isAnalysing ? t('cropDoctor.analysingBtn') : t('cropDoctor.analyseBtn')}</span>
               </Button>
 
               {(selectedFile ||
@@ -359,7 +372,7 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
                   onClick={handleReset}
                   disabled={isAnalysing}
                 >
-                  Reset
+                  {t('common.reset')}
                 </Button>
               )}
             </div>
@@ -374,7 +387,7 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
                 <AlertCircle className="h-5 w-5 mt-0.5 shrink-0 text-amber-700" />
                 <div className="space-y-1">
                   <p className="font-display text-sm font-semibold text-amber-950">
-                    AI Analysis Unavailable
+                    {t('cropDoctor.unavailableTitle')}
                   </p>
                   <p className="text-xs text-amber-900 leading-relaxed">
                     {providerError}
@@ -390,7 +403,7 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
                   onClick={() => void runAiAnalysis()}
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  <span>Retry AI Analysis</span>
+                  <span>{t('cropDoctor.retryAi')}</span>
                 </Button>
 
                 {crop && (
@@ -400,7 +413,7 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
                     size="sm"
                     onClick={handlePreviewDemoFallback}
                   >
-                    <span>Preview Local Demo Response</span>
+                    <span>{t('cropDoctor.previewDemo')}</span>
                   </Button>
                 )}
               </div>
@@ -412,41 +425,45 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
               <div className="flex items-center gap-2 text-forest-900">
                 <Info className="h-4 w-4 text-agri-600 shrink-0" />
                 <h3 className="font-display text-base font-semibold">
-                  How AI Crop Doctor Works
+                  {t('cropDoctor.howItWorks')}
                 </h3>
               </div>
 
               <p className="text-sm text-ink-secondary leading-relaxed">
-                Select your crop and attach a leaf photo or describe symptoms, then
-                click <strong className="text-ink-primary">Analyse Crop</strong>.
+                {language === 'hi'
+                  ? 'अपनी फसल चुनें और पत्ते की फोटो जोड़ें या लक्षण लिखें, फिर फसल विश्लेषण करें दबाएँ।'
+                  : 'Select your crop and attach a leaf photo or describe symptoms, then click Analyse Crop.'}
               </p>
 
               <ul className="space-y-2.5 text-xs text-ink-secondary">
                 <li className="rounded-xl bg-surface p-3 border border-border-subtle">
                   <span className="font-semibold text-ink-primary block">
-                    1. Secure Backend Processing
+                    {language === 'hi' ? '1. सुरक्षित बैकएंड प्रोसेसिंग' : '1. Secure Backend Processing'}
                   </span>
                   <span className="mt-0.5 block">
-                    Photos are validated on the FastAPI backend and processed without
-                    storing images permanently or exposing API keys.
+                    {language === 'hi'
+                      ? 'फोटो बैकएंड पर जाँची जाती हैं और स्थायी रूप से संग्रहीत नहीं की जातीं।'
+                      : 'Photos are validated on the FastAPI backend and processed without storing images permanently or exposing API keys.'}
                   </span>
                 </li>
                 <li className="rounded-xl bg-surface p-3 border border-border-subtle">
                   <span className="font-semibold text-ink-primary block">
-                    2. Advisory With Honest Uncertainty
+                    {language === 'hi' ? '2. स्पष्ट अनिश्चितता के साथ सलाह' : '2. Advisory With Honest Uncertainty'}
                   </span>
                   <span className="mt-0.5 block">
-                    Observations are separated from possible causes without prescribing
-                    unverified chemical dosages.
+                    {language === 'hi'
+                      ? 'दिखने वाले लक्षणों को संभावित कारणों से अलग रखा जाता है और बिना जाँची दवा की मात्रा नहीं बताई जाती।'
+                      : 'Observations are separated from possible causes without prescribing unverified chemical dosages.'}
                   </span>
                 </li>
                 <li className="rounded-xl bg-surface p-3 border border-border-subtle">
                   <span className="font-semibold text-ink-primary block">
-                    3. Expert Confirmation First
+                    {language === 'hi' ? '3. पहले विशेषज्ञ की पुष्टि लें' : '3. Expert Confirmation First'}
                   </span>
                   <span className="mt-0.5 block">
-                    Confirm field treatments with a local Krishi Vigyan Kendra (KVK) or
-                    agricultural officer.
+                    {language === 'hi'
+                      ? 'किसी भी उपचार से पहले अपने स्थानीय कृषि विज्ञान केंद्र (KVK) या कृषि अधिकारी से सलाह लें।'
+                      : 'Confirm field treatments with a local Krishi Vigyan Kendra (KVK) or agricultural officer.'}
                   </span>
                 </li>
               </ul>
