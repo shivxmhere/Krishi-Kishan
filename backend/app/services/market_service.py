@@ -16,8 +16,13 @@ DATA_GOV_BASE_URL = "https://api.data.gov.in/resource"
 UPSTREAM_TIMEOUT_SECONDS = 5.0
 UPSTREAM_COOLDOWN_SECONDS = 180.0
 
+_BACKEND_ROOT = Path(__file__).resolve().parents[2]
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
-_LOCAL_DATASET_PATH = _PROJECT_ROOT / "9ef84268-d588-465a-a308-a864a43d0070.csv"
+_LOCAL_DATASET_PATH = (
+    _BACKEND_ROOT / "9ef84268-d588-465a-a308-a864a43d0070.csv"
+    if (_BACKEND_ROOT / "9ef84268-d588-465a-a308-a864a43d0070.csv").exists()
+    else _PROJECT_ROOT / "9ef84268-d588-465a-a308-a864a43d0070.csv"
+)
 
 _upstream_cooldown_until: float = 0.0
 _last_upstream_reason: Optional[

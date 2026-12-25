@@ -8,24 +8,32 @@ from pydantic import field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
+_IS_VERCEL = bool(os.environ.get("VERCEL"))
+
+
 class Settings(BaseSettings):
     APP_NAME: str = "Krishi-Kishan API"
     APP_ENV: str = "development"
     VERSION: str = "0.1.0"
     API_V1_PREFIX: str = "/api/v1"
 
-    DATABASE_URL: str = "sqlite:///./krishi_kishan.db"
+    DATABASE_URL: str = (
+        "sqlite:////tmp/krishi_kishan.db"
+        if _IS_VERCEL
+        else "sqlite:///./krishi_kishan.db"
+    )
     SECRET_KEY: str = "dev-only-change-before-production"
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     AUTH_COOKIE_NAME: str = "krishi_kishan_session"
-    AUTH_COOKIE_SECURE: bool = False
-    AUTH_COOKIE_SAMESITE: str = "lax"
+    AUTH_COOKIE_SECURE: bool = _IS_VERCEL
+    AUTH_COOKIE_SAMESITE: str = "none" if _IS_VERCEL else "lax"
     LOGIN_RATE_LIMIT_MAX_ATTEMPTS: int = 10
     LOGIN_RATE_LIMIT_WINDOW_SECONDS: int = 300
     BACKEND_CORS_ORIGINS: Annotated[List[str], NoDecode] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "https://krishikisan.vercel.app",
     ]
     DATA_GOV_IN_API_KEY: Optional[str] = None
     DATA_GOV_IN_MARKET_RESOURCE_ID: str = "9ef84268-d588-465a-a308-a864a43d0070"
@@ -39,10 +47,14 @@ class Settings(BaseSettings):
     AI_REQUEST_TIMEOUT: float = 30.0
     AI_MAX_IMAGE_SIZE_MB: int = 5
     PROFILE_PHOTO_MAX_SIZE_MB: int = 5
-    PROFILE_PHOTO_DIR: str = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
-        "uploads",
-        "profile_photos",
+    PROFILE_PHOTO_DIR: str = (
+        "/tmp/krishi_uploads/profile_photos"
+        if _IS_VERCEL
+        else os.path.join(
+            os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+            "uploads",
+            "profile_photos",
+        )
     )
 
     model_config = SettingsConfigDict(
