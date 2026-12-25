@@ -123,7 +123,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
     if (!showIntroFlight) return;
     const timer = window.setTimeout(() => {
       setShowIntroFlight(false);
-    }, 2350);
+    }, 3450);
     return () => window.clearTimeout(timer);
   }, [showIntroFlight]);
 
@@ -149,7 +149,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
     <div className="min-h-screen bg-warm-white text-ink-primary flex flex-col lg:flex-row">
       {showIntroFlight && (
         <div aria-hidden="true" className="krishi-intro-flight">
-          <BrandLogo size={94} flying />
+          <BrandLogo size={92} variant="birdOnly" flying />
         </div>
       )}
 
@@ -165,10 +165,7 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
         <div className="flex items-center gap-3 px-5 py-4 border-b border-border-subtle">
           <BrandLogo
             size={56}
-            className={cn(
-              'transition-opacity duration-300',
-              showIntroFlight ? 'opacity-20' : 'opacity-100'
-            )}
+            variant={showIntroFlight ? 'pinOnly' : 'full'}
           />
           <div>
             <p className="font-display text-base font-bold text-forest-950 leading-tight">
