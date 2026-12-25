@@ -105,7 +105,7 @@ export function RegisterPage({ onNavigate }: RegisterPageProps) {
       <Card className="p-6 sm:p-7 space-y-5">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2.5">
-            <BrandLogo size={40} />
+            <BrandLogo size={48} />
             <h2 className="font-display text-xl font-bold text-ink-primary">
               {t('auth.registerHeading')}
             </h2>

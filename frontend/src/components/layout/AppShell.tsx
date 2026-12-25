@@ -72,6 +72,10 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
   const { farmer, logout } = useAuth();
   const { language, setLanguage, isSyncingLanguage, t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showIntroFlight, setShowIntroFlight] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationDemoItem[]>(
@@ -115,6 +119,14 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!showIntroFlight) return;
+    const timer = window.setTimeout(() => {
+      setShowIntroFlight(false);
+    }, 2350);
+    return () => window.clearTimeout(timer);
+  }, [showIntroFlight]);
+
   const handleSelectRoute = (route: RouteId) => {
     onNavigate(route);
     setMobileMenuOpen(false);
@@ -135,6 +147,12 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
 
   return (
     <div className="min-h-screen bg-warm-white text-ink-primary flex flex-col lg:flex-row">
+      {showIntroFlight && (
+        <div aria-hidden="true" className="krishi-intro-flight">
+          <BrandLogo size={94} flying />
+        </div>
+      )}
+
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-forest-900 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg"
@@ -144,8 +162,14 @@ export function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
 
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-68 lg:flex-col lg:fixed lg:inset-y-0 border-r border-border-subtle bg-surface z-30">
-        <div className="flex items-center gap-3 px-6 py-5 border-b border-border-subtle">
-          <BrandLogo size={44} />
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-border-subtle">
+          <BrandLogo
+            size={56}
+            className={cn(
+              'transition-opacity duration-300',
+              showIntroFlight ? 'opacity-20' : 'opacity-100'
+            )}
+          />
           <div>
             <p className="font-display text-base font-bold text-forest-950 leading-tight">
               {t('app.name')}

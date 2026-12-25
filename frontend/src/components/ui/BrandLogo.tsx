@@ -5,12 +5,14 @@ interface BrandLogoProps {
   className?: string;
   size?: number;
   animated?: boolean;
+  flying?: boolean;
 }
 
 export function BrandLogo({
   className,
-  size = 42,
+  size = 52,
   animated = true,
+  flying = false,
 }: BrandLogoProps) {
   const uid = useId().replace(/:/g, '');
   const gradRibbon = `kk-ribbon-${uid}`;
@@ -30,7 +32,11 @@ export function BrandLogo({
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label="Krishi-Kishan Logo"
-      className={cn('shrink-0 select-none overflow-visible', className)}
+      className={cn(
+        'shrink-0 select-none overflow-visible',
+        flying && 'krishi-bird-flying drop-shadow-[0_12px_24px_rgba(22,163,74,0.35)]',
+        className
+      )}
     >
       <defs>
         <linearGradient id={gradRibbon} x1="25" y1="70" x2="215" y2="230" gradientUnits="userSpaceOnUse">

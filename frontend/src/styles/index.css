@@ -66,26 +66,76 @@
   .animate-fade-up,
   .krishi-wing-front,
   .krishi-wing-back,
-  .krishi-logo-shine {
+  .krishi-logo-shine,
+  .krishi-intro-flight {
     animation: none !important;
   }
 }
 
 @keyframes krishiWingFront {
   0%, 100% {
-    transform: rotate(0deg) translateY(0px);
+    transform: rotate(9deg) translateY(3px);
   }
   50% {
-    transform: rotate(-4.5deg) translateY(-1.5px);
+    transform: rotate(-16deg) translateY(-4px);
   }
 }
 
 @keyframes krishiWingBack {
   0%, 100% {
-    transform: rotate(0deg) translateY(0px);
+    transform: rotate(-7deg) translateY(2px);
   }
   50% {
-    transform: rotate(3.5deg) translateY(-1px);
+    transform: rotate(12deg) translateY(-3px);
+  }
+}
+
+@keyframes krishiWingFrontHeavy {
+  0%, 100% {
+    transform: rotate(18deg) translateY(5px) scaleY(0.92);
+  }
+  50% {
+    transform: rotate(-26deg) translateY(-7px) scaleY(1.06);
+  }
+}
+
+@keyframes krishiWingBackHeavy {
+  0%, 100% {
+    transform: rotate(-14deg) translateY(4px);
+  }
+  50% {
+    transform: rotate(20deg) translateY(-6px);
+  }
+}
+
+@keyframes krishiIntroCircleFlight {
+  0% {
+    transform: translate(48vw, 48vh) scale(1.35) rotate(-8deg);
+    opacity: 0;
+  }
+  10% {
+    transform: translate(62vw, 24vh) scale(1.45) rotate(12deg);
+    opacity: 1;
+  }
+  32% {
+    transform: translate(78vw, 52vh) scale(1.35) rotate(18deg);
+    opacity: 1;
+  }
+  54% {
+    transform: translate(48vw, 76vh) scale(1.25) rotate(-14deg);
+    opacity: 1;
+  }
+  76% {
+    transform: translate(18vw, 44vh) scale(1.1) rotate(-10deg);
+    opacity: 1;
+  }
+  92% {
+    transform: translate(24px, 20px) scale(0.62) rotate(0deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(24px, 20px) scale(0.58) rotate(0deg);
+    opacity: 0;
   }
 }
 
@@ -110,17 +160,34 @@
 .krishi-wing-front {
   transform-box: fill-box;
   transform-origin: 88% 88%;
-  animation: krishiWingFront 2s ease-in-out infinite;
+  animation: krishiWingFront 1.25s ease-in-out infinite;
 }
 
 .krishi-wing-back {
   transform-box: fill-box;
   transform-origin: 65% 90%;
-  animation: krishiWingBack 2s ease-in-out infinite;
+  animation: krishiWingBack 1.25s ease-in-out infinite;
+}
+
+.krishi-bird-flying .krishi-wing-front {
+  animation: krishiWingFrontHeavy 0.34s ease-in-out infinite;
+}
+
+.krishi-bird-flying .krishi-wing-back {
+  animation: krishiWingBackHeavy 0.34s ease-in-out infinite;
+}
+
+.krishi-intro-flight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  pointer-events: none;
+  animation: krishiIntroCircleFlight 2.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .krishi-logo-shine {
-  animation: krishiLogoShine 2s ease-in-out infinite;
+  animation: krishiLogoShine 1.8s ease-in-out infinite;
 }
 
 /* Custom subtle scrollbars */
