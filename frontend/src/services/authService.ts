@@ -17,6 +17,16 @@ function apiUrl(path: string): string {
   return API_BASE_URL ? `${API_BASE_URL}${path}` : path;
 }
 
+function normalizeFarmerProfile(farmer: FarmerProfile): FarmerProfile {
+  if (farmer.profile_photo_url && farmer.profile_photo_url.startsWith('/')) {
+    return {
+      ...farmer,
+      profile_photo_url: apiUrl(farmer.profile_photo_url),
+    };
+  }
+  return farmer;
+}
+
 async function apiJson<T>(
   path: string,
   options: RequestInit = {}
@@ -56,7 +66,10 @@ async function apiJson<T>(
 
 export async function fetchCurrentSession(): Promise<FarmerProfile | null> {
   try {
-    return await apiJson<FarmerProfile>('/api/v1/auth/me', { method: 'GET' });
+    const farmer = await apiJson<FarmerProfile>('/api/v1/auth/me', {
+      method: 'GET',
+    });
+    return normalizeFarmerProfile(farmer);
   } catch {
     return null;
   }
@@ -65,19 +78,21 @@ export async function fetchCurrentSession(): Promise<FarmerProfile | null> {
 export async function registerFarmerAccount(
   payload: RegisterPayload
 ): Promise<FarmerProfile> {
-  return apiJson<FarmerProfile>('/api/v1/auth/register', {
+  const farmer = await apiJson<FarmerProfile>('/api/v1/auth/register', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
+  return normalizeFarmerProfile(farmer);
 }
 
 export async function loginFarmerAccount(
   payload: LoginPayload
 ): Promise<FarmerProfile> {
-  return apiJson<FarmerProfile>('/api/v1/auth/login', {
+  const farmer = await apiJson<FarmerProfile>('/api/v1/auth/login', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
+  return normalizeFarmerProfile(farmer);
 }
 
 export async function logoutFarmerAccount(): Promise<void> {
@@ -89,10 +104,11 @@ export async function logoutFarmerAccount(): Promise<void> {
 export async function updateMyProfile(
   payload: FarmerProfileUpdatePayload
 ): Promise<FarmerProfile> {
-  return apiJson<FarmerProfile>('/api/v1/farmers/me', {
+  const farmer = await apiJson<FarmerProfile>('/api/v1/farmers/me', {
     method: 'PATCH',
     body: JSON.stringify(payload),
   });
+  return normalizeFarmerProfile(farmer);
 }
 
 export async function uploadMyProfilePhoto(
@@ -119,13 +135,15 @@ export async function uploadMyProfilePhoto(
     throw new Error(detail);
   }
 
-  return (await response.json()) as FarmerProfile;
+  const farmer = (await response.json()) as FarmerProfile;
+  return normalizeFarmerProfile(farmer);
 }
 
 export async function deleteMyProfilePhoto(): Promise<FarmerProfile> {
-  return apiJson<FarmerProfile>('/api/v1/farmers/me/photo', {
+  const farmer = await apiJson<FarmerProfile>('/api/v1/farmers/me/photo', {
     method: 'DELETE',
   });
+  return normalizeFarmerProfile(farmer);
 }
 
 export async function fetchMyFarms(): Promise<FarmRecord[]> {
