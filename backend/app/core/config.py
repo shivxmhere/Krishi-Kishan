@@ -1,10 +1,10 @@
 """Central configuration using Pydantic Settings."""
 
 import json
-from typing import List, Optional, Union
+from typing import Annotated, List, Optional, Union
 
 from pydantic import field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -15,17 +15,19 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str = "sqlite:///./krishi_kishan.db"
     SECRET_KEY: str = "dev-only-change-before-production"
-    BACKEND_CORS_ORIGINS: List[str] = [
+    BACKEND_CORS_ORIGINS: Annotated[List[str], NoDecode] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     ]
     DATA_GOV_IN_API_KEY: Optional[str] = None
     DATA_GOV_IN_MARKET_RESOURCE_ID: str = "9ef84268-d588-465a-a308-a864a43d0070"
 
-    # AI Provider (Groq)
+    # AI Provider (Groq + optional Gemini Vision)
     GROQ_API_KEY: Optional[str] = None
-    GROQ_TEXT_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_TEXT_MODEL: str = "openai/gpt-oss-120b"
     GROQ_VISION_MODEL: str = "meta-llama/llama-4-scout-17b-16e-instruct"
+    GEMINI_API_KEY: Optional[str] = None
+    GEMINI_VISION_MODEL: str = "gemini-flash-lite-latest"
     AI_REQUEST_TIMEOUT: float = 30.0
     AI_MAX_IMAGE_SIZE_MB: int = 5
 

@@ -5,7 +5,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from app.core.config import settings
 from app.schemas.ai import CropAnalysisResponse
-from app.services.ai_client import call_groq_chat_completion, parse_json_object
+from app.services.ai_client import (
+    call_gemini_vision_completion,
+    call_groq_chat_completion,
+    parse_json_object,
+)
 
 CROP_DOCTOR_SYSTEM_PROMPT = """You are an agricultural crop-inspection assistant helping farmers review leaf and plant symptoms.
 Respond ONLY with a valid JSON object matching this exact schema:
@@ -93,28 +97,43 @@ async def analyze_crop_issue(
     has_image = bool(image_bytes and image_mime)
     if has_image and image_bytes and image_mime:
         encoded = base64.b64encode(image_bytes).decode("ascii")
-        user_content: Any = [
-            {"type": "text", "text": user_prompt},
-            {
-                "type": "image_url",
-                "image_url": {"url": f"data:{image_mime};base64,{encoded}"},
-            },
-        ]
-        model = settings.GROQ_VISION_MODEL
+        if (settings.GEMINI_API_KEY or "").strip():
+            result = await call_gemini_vision_completion(
+                system_prompt=CROP_DOCTOR_SYSTEM_PROMPT,
+                user_prompt=user_prompt,
+                image_base64=encoded,
+                image_mime=image_mime,
+                temperature=0.25,
+            )
+        else:
+            user_content: Any = [
+                {"type": "text", "text": user_prompt},
+                {
+                    "type": "image_url",
+                    "image_url": {"url": f"data:{image_mime};base64,{encoded}"},
+                },
+            ]
+            result = await call_groq_chat_completion(
+                model=settings.GROQ_VISION_MODEL,
+                messages=[
+                    {"role": "system", "content": CROP_DOCTOR_SYSTEM_PROMPT},
+                    {"role": "user", "content": user_content},
+                ],
+                temperature=0.25,
+                max_tokens=900,
+                expect_json=True,
+            )
     else:
-        user_content = user_prompt
-        model = settings.GROQ_TEXT_MODEL
-
-    result = await call_groq_chat_completion(
-        model=model,
-        messages=[
-            {"role": "system", "content": CROP_DOCTOR_SYSTEM_PROMPT},
-            {"role": "user", "content": user_content},
-        ],
-        temperature=0.25,
-        max_tokens=900,
-        expect_json=True,
-    )
+        result = await call_groq_chat_completion(
+            model=settings.GROQ_TEXT_MODEL,
+            messages=[
+                {"role": "system", "content": CROP_DOCTOR_SYSTEM_PROMPT},
+                {"role": "user", "content": user_prompt},
+            ],
+            temperature=0.25,
+            max_tokens=900,
+            expect_json=True,
+        )
 
     if not result.ok or not result.content:
         return CropAnalysisResponse(
