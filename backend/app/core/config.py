@@ -67,12 +67,26 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    @field_validator("DATABASE_URL", mode="after")
+    @field_validator("DATABASE_URL", mode="before")
     @classmethod
-    def ensure_writable_db_on_vercel(cls, value: str) -> str:
-        if _IS_VERCEL and value.startswith("sqlite:///./"):
+    def resolve_database_url(cls, value: Optional[str]) -> str:
+        raw = (
+            value
+            or os.environ.get("DATABASE_URL")
+            or os.environ.get("POSTGRES_URL")
+            or (
+                "sqlite:////tmp/krishi_kishan.db"
+                if _IS_VERCEL
+                else "sqlite:///./krishi_kishan.db"
+            )
+        ).strip()
+        if _IS_VERCEL and raw.startswith("sqlite:///./"):
             return "sqlite:////tmp/krishi_kishan.db"
-        return value
+        if raw.startswith("postgres://"):
+            return "postgresql+psycopg://" + raw[len("postgres://") :]
+        if raw.startswith("postgresql://") and "+psycopg" not in raw:
+            return "postgresql+psycopg://" + raw[len("postgresql://") :]
+        return raw
 
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod
