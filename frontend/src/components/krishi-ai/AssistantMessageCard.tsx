@@ -1,4 +1,4 @@
-import { Bot, CheckCircle2, ShieldAlert, User } from 'lucide-react';
+import { Bot, CheckCircle2, ShieldAlert, User, Volume2 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { useLanguage } from '@/i18n/LanguageContext';
 import type { AssistantReply } from '@/data/krishiAiDemoData';
@@ -14,9 +14,13 @@ export interface ChatMessage {
 
 interface AssistantMessageCardProps {
   message: ChatMessage;
+  onSpeak?: (text: string) => void;
 }
 
-export function AssistantMessageCard({ message }: AssistantMessageCardProps) {
+export function AssistantMessageCard({
+  message,
+  onSpeak,
+}: AssistantMessageCardProps) {
   const { language, t } = useLanguage();
   if (message.sender === 'farmer') {
     return (
@@ -63,7 +67,27 @@ export function AssistantMessageCard({ message }: AssistantMessageCardProps) {
             )}
             <Badge tone="neutral">{reply.topicLabel}</Badge>
           </div>
-          <span className="text-[11px] text-ink-muted">{message.timestamp}</span>
+          <div className="flex items-center gap-2">
+            {onSpeak && (
+              <button
+                type="button"
+                onClick={() => {
+                  const parts = [
+                    reply.directAnswer,
+                    ...reply.practicalSteps,
+                    reply.followUpQuestion ?? '',
+                  ].filter(Boolean);
+                  onSpeak(parts.join(' '));
+                }}
+                aria-label={t('voice.speakResponse')}
+                title={t('voice.speakResponse')}
+                className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-forest-800 hover:bg-agri-50 transition-colors cursor-pointer"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+              </button>
+            )}
+            <span className="text-[11px] text-ink-muted">{message.timestamp}</span>
+          </div>
         </div>
 
         <p className="text-sm font-medium text-ink-primary leading-relaxed break-words">

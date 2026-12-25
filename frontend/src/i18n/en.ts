@@ -488,6 +488,32 @@ export const en = {
   'bavanya.clearChat': 'Clear',
   'bavanya.send': 'Send',
   'bavanya.unavailableTitle': 'Bavanya could not reach the AI service',
+
+  // Voice Input & Speech Output
+  'voice.startListening': 'Start voice input',
+  'voice.stopListening': 'Stop listening',
+  'voice.listening': 'Listening… speak now',
+  'voice.processing': 'Processing speech…',
+  'voice.cancelListening': 'Cancel',
+  'voice.permissionDenied': 'Microphone permission was denied. Allow microphone access in your browser or type your question.',
+  'voice.unsupportedMic': 'Voice input is not supported in this browser. You can type your question normally.',
+  'voice.noSpeech': 'No speech was detected. Please try speaking closer to the microphone.',
+  'voice.recognitionError': 'Could not recognize speech. Please try again or type your question.',
+  'voice.speakResponse': 'Speak response',
+  'voice.pauseSpeech': 'Pause',
+  'voice.resumeSpeech': 'Resume',
+  'voice.stopSpeech': 'Stop',
+  'voice.speaking': 'Bavanya is speaking…',
+  'voice.paused': 'Speech paused',
+  'voice.muteVoice': 'Mute Bavanya voice',
+  'voice.unmuteVoice': 'Unmute Bavanya voice',
+  'voice.settingsVoiceLabel': 'Enable Bavanya voice responses',
+  'voice.settingsVoiceDesc': 'Bavanya speaks her AI answers aloud in a soft voice after you interact.',
+  'voice.settingsMicLabel': 'Enable microphone input in Bavanya',
+  'voice.settingsMicDesc': 'Show the microphone button inside Bavanya for speaking questions.',
+  'voice.unavailableSpeech': 'Voice playback is not supported in this browser.',
+  'voice.disabledNotice': 'Bavanya voice is muted or disabled.',
+  'voice.hinglishNote': 'Mixed Hinglish recognition depends on browser support; you can edit text before sending.',
 } as const;
 
 export type TranslationKey = keyof typeof en;

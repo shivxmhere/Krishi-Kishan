@@ -16,6 +16,7 @@ import {
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { VoiceMicButton } from '@/components/ui/VoiceMicButton';
 import {
   generateDemoAssistantReply,
   SUGGESTED_QUESTIONS,
@@ -50,6 +51,9 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
   const inputId = useId();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
+  const [interimText, setInterimText] = useState('');
+  const [isListening, setIsListening] = useState(false);
+  const [micError, setMicError] = useState<string | null>(null);
   const [isResponding, setIsResponding] = useState(false);
   const [inputError, setInputError] = useState<string | null>(null);
   const [providerError, setProviderError] = useState<{
@@ -369,13 +373,20 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
           onSubmit={handleFormSubmit}
           className="border-t border-border-subtle bg-surface p-4 space-y-2.5"
         >
-          {inputError && (
+          {(isListening || interimText) && (
+            <div className="rounded-xl border border-agri-500/30 bg-agri-50/70 px-3 py-2 text-xs text-forest-900">
+              <span className="font-semibold">{t('voice.listening')}</span>
+              {interimText && <span className="ml-2 italic">{interimText}</span>}
+            </div>
+          )}
+
+          {(inputError || micError) && (
             <div
               role="alert"
               className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"
             >
               <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
-              <span>{inputError}</span>
+              <span>{inputError || micError}</span>
             </div>
           )}
 
@@ -399,18 +410,35 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
               />
             </div>
 
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              disabled={isResponding}
-              isLoading={isResponding}
-              aria-label={t('aiChat.send')}
-              className="sm:h-[62px] sm:px-5 shrink-0"
-            >
-              <Send className="h-4 w-4" />
-              <span>{t('aiChat.send')}</span>
-            </Button>
+            <div className="flex items-center gap-2 shrink-0">
+              <VoiceMicButton
+                disabled={isResponding}
+                onTranscript={(recognized) => {
+                  setDraft((prev) => {
+                    const base = prev.trim();
+                    return base ? `${base} ${recognized}` : recognized;
+                  });
+                  setInputError(null);
+                }}
+                onInterim={setInterimText}
+                onErrorChange={setMicError}
+                onListeningChange={setIsListening}
+                className="h-11 w-11 sm:h-[62px] sm:w-[54px]"
+              />
+
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                disabled={isResponding}
+                isLoading={isResponding}
+                aria-label={t('aiChat.send')}
+                className="flex-1 sm:flex-none sm:h-[62px] sm:px-5 shrink-0"
+              >
+                <Send className="h-4 w-4" />
+                <span>{t('aiChat.send')}</span>
+              </Button>
+            </div>
           </div>
 
           <div className="flex items-center justify-between text-[11px] text-ink-muted">

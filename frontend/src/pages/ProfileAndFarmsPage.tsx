@@ -50,7 +50,14 @@ export function ProfileAndFarmsPage({
   onNavigate,
 }: ProfileAndFarmsPageProps) {
   const { farmer, setFarmerProfile } = useAuth();
-  const { bavanyaEnabled, setBavanyaEnabled } = useBavanya();
+  const {
+    bavanyaEnabled,
+    setBavanyaEnabled,
+    voiceOutputEnabled,
+    setVoiceOutputEnabled,
+    micEnabled,
+    setMicEnabled,
+  } = useBavanya();
   const {
     language,
     setLanguage,
@@ -701,6 +708,59 @@ export function ProfileAndFarmsPage({
               />
               <span>{bavanyaEnabled ? t('bavanya.on') : t('bavanya.off')}</span>
             </button>
+          </div>
+
+          {/* Bavanya Voice & Mic Settings */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface-muted/40 px-4 py-3">
+              <div className="space-y-0.5">
+                <p className="text-xs sm:text-sm font-medium text-ink-primary">
+                  {t('voice.settingsVoiceLabel')}
+                </p>
+                <p className="text-[11px] text-ink-muted">
+                  {t('voice.settingsVoiceDesc')}
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={voiceOutputEnabled}
+                aria-label={t('voice.settingsVoiceLabel')}
+                onClick={() => setVoiceOutputEnabled(!voiceOutputEnabled)}
+                className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                  voiceOutputEnabled
+                    ? 'bg-forest-800 text-white'
+                    : 'bg-stone-200 text-ink-secondary hover:bg-stone-300'
+                }`}
+              >
+                <span>{voiceOutputEnabled ? t('bavanya.on') : t('bavanya.off')}</span>
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface-muted/40 px-4 py-3">
+              <div className="space-y-0.5">
+                <p className="text-xs sm:text-sm font-medium text-ink-primary">
+                  {t('voice.settingsMicLabel')}
+                </p>
+                <p className="text-[11px] text-ink-muted">
+                  {t('voice.settingsMicDesc')}
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={micEnabled}
+                aria-label={t('voice.settingsMicLabel')}
+                onClick={() => setMicEnabled(!micEnabled)}
+                className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                  micEnabled
+                    ? 'bg-forest-800 text-white'
+                    : 'bg-stone-200 text-ink-secondary hover:bg-stone-300'
+                }`}
+              >
+                <span>{micEnabled ? t('bavanya.on') : t('bavanya.off')}</span>
+              </button>
+            </div>
           </div>
         </Card>
 
