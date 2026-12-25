@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ArrowUpRight,
   Bot,
+  Calculator,
   CloudSun,
   Stethoscope,
   TrendingUp,
@@ -17,7 +18,13 @@ interface QuickActionsSectionProps {
 }
 
 interface QuickActionItem {
-  id: 'crop-doctor' | 'krishi-ai' | 'weather' | 'market' | 'farmer-connect';
+  id:
+    | 'crop-doctor'
+    | 'krishi-ai'
+    | 'weather'
+    | 'market'
+    | 'crop-calculator'
+    | 'farmer-connect';
   titleKey: TranslationKey;
   descKey: TranslationKey;
   icon: React.ComponentType<{ className?: string }>;
@@ -52,6 +59,13 @@ const QUICK_ACTIONS: QuickActionItem[] = [
     descKey: 'dashboard.qa.marketDesc',
     icon: TrendingUp,
     accentClass: 'bg-sky-50 text-sky-800',
+  },
+  {
+    id: 'crop-calculator',
+    titleKey: 'nav.cropCalculator',
+    descKey: 'dashboard.qa.cropCalculatorDesc',
+    icon: Calculator,
+    accentClass: 'bg-lime-50 text-forest-800',
   },
   {
     id: 'farmer-connect',

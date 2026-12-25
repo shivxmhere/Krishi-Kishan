@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
 import { useAuth } from '@/contexts/AuthContext';
 import { ArchitecturePage } from '@/pages/ArchitecturePage';
+import { CropCalculatorPage } from '@/pages/CropCalculatorPage';
 import { CropDoctorPage } from '@/pages/CropDoctorPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { FarmerConnectPage } from '@/pages/FarmerConnectPage';
@@ -33,6 +34,8 @@ export function App() {
         return <WeatherPage onNavigate={setActiveRoute} />;
       case 'market':
         return <MarketIntelligencePage onNavigate={setActiveRoute} />;
+      case 'crop-calculator':
+        return <CropCalculatorPage onNavigate={setActiveRoute} />;
       case 'farmer-connect':
         return <FarmerConnectPage onNavigate={setActiveRoute} />;
       case 'profile':

@@ -4,6 +4,7 @@ export type RouteId =
   | 'krishi-ai'
   | 'weather'
   | 'market'
+  | 'crop-calculator'
   | 'farmer-connect'
   | 'profile'
   | 'login'
@@ -41,6 +42,11 @@ export const ROUTE_META: Record<RouteId, RouteMeta> = {
     id: 'market',
     title: 'Market Intelligence',
     subtitle: 'Daily AGMARKNET wholesale mandi prices (₹/quintal)',
+  },
+  'crop-calculator': {
+    id: 'crop-calculator',
+    title: 'Crop Calculator',
+    subtitle: 'Cultivation cost, seed, fertilizer, yield, and profit planner',
   },
   'farmer-connect': {
     id: 'farmer-connect',

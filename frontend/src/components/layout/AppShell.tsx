@@ -3,6 +3,7 @@ import {
   Activity,
   Bell,
   Bot,
+  Calculator,
   CheckCheck,
   CloudSun,
   Compass,
@@ -47,6 +48,7 @@ const PRIMARY_NAV: NavItem[] = [
   { id: 'krishi-ai', labelKey: 'nav.krishiAi', shortLabelKey: 'nav.krishiAiShort', icon: Bot },
   { id: 'weather', labelKey: 'nav.weather', shortLabelKey: 'nav.weatherShort', icon: CloudSun },
   { id: 'market', labelKey: 'nav.market', shortLabelKey: 'nav.marketShort', icon: TrendingUp },
+  { id: 'crop-calculator', labelKey: 'nav.cropCalculator', shortLabelKey: 'nav.cropCalculatorShort', icon: Calculator },
   { id: 'farmer-connect', labelKey: 'nav.farmerConnect', shortLabelKey: 'nav.farmerConnectShort', icon: Users },
 ];
 
@@ -61,6 +63,7 @@ const ROUTE_HEADER_KEYS: Record<
   'krishi-ai': { titleKey: 'route.krishiAi.title', subtitleKey: 'route.krishiAi.subtitle' },
   weather: { titleKey: 'route.weather.title', subtitleKey: 'route.weather.subtitle' },
   market: { titleKey: 'route.market.title', subtitleKey: 'route.market.subtitle' },
+  'crop-calculator': { titleKey: 'route.cropCalculator.title', subtitleKey: 'route.cropCalculator.subtitle' },
   'farmer-connect': { titleKey: 'route.farmerConnect.title', subtitleKey: 'route.farmerConnect.subtitle' },
   profile: { titleKey: 'route.profile.title', subtitleKey: 'route.profile.subtitle' },
   login: { titleKey: 'route.login.title', subtitleKey: 'route.login.subtitle' },
