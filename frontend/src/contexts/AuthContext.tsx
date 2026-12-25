@@ -10,7 +10,9 @@ import {
   loginFarmerAccount,
   logoutFarmerAccount,
   registerFarmerAccount,
+  updateMyProfile,
 } from '@/services/authService';
+import { reverseResolveLocationName } from '@/services/weatherService';
 import type {
   FarmerProfile,
   LoginPayload,
@@ -52,17 +54,66 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const login = useCallback(async (payload: LoginPayload) => {
-    const profile = await loginFarmerAccount(payload);
-    setFarmer(profile);
-    return profile;
+  const autoDetectAndSaveLocation = useCallback((profile: FarmerProfile) => {
+    if (
+      profile.location_source === 'manual' ||
+      typeof navigator === 'undefined' ||
+      !('geolocation' in navigator)
+    ) {
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const resolved = await reverseResolveLocationName(
+            pos.coords.latitude,
+            pos.coords.longitude
+          );
+          const parts = resolved.addressParts;
+          const updated = await updateMyProfile({
+            village: (parts?.village || profile.village || '').trim(),
+            district: (parts?.district || profile.district || '').trim(),
+            state: (parts?.state || profile.state || '').trim(),
+            country: (parts?.country || profile.country || '').trim(),
+            postal_code: (parts?.postalCode || profile.postal_code || '').trim(),
+            latitude: resolved.latitude,
+            longitude: resolved.longitude,
+            location_source: 'detected',
+          });
+          setFarmer((current) =>
+            current && current.id === updated.id ? updated : current
+          );
+        } catch {
+          // Silent fallback: manual/button location detection remains available on Profile & Farms
+        }
+      },
+      () => {
+        // Permission denied or unavailable; do not interrupt sign-in
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+    );
   }, []);
 
-  const register = useCallback(async (payload: RegisterPayload) => {
-    const profile = await registerFarmerAccount(payload);
-    setFarmer(profile);
-    return profile;
-  }, []);
+  const login = useCallback(
+    async (payload: LoginPayload) => {
+      const profile = await loginFarmerAccount(payload);
+      setFarmer(profile);
+      autoDetectAndSaveLocation(profile);
+      return profile;
+    },
+    [autoDetectAndSaveLocation]
+  );
+
+  const register = useCallback(
+    async (payload: RegisterPayload) => {
+      const profile = await registerFarmerAccount(payload);
+      setFarmer(profile);
+      autoDetectAndSaveLocation(profile);
+      return profile;
+    },
+    [autoDetectAndSaveLocation]
+  );
 
   const logout = useCallback(async () => {
     try {
