@@ -22,6 +22,13 @@ class Settings(BaseSettings):
     DATA_GOV_IN_API_KEY: Optional[str] = None
     DATA_GOV_IN_MARKET_RESOURCE_ID: str = "9ef84268-d588-465a-a308-a864a43d0070"
 
+    # AI Provider (Groq)
+    GROQ_API_KEY: Optional[str] = None
+    GROQ_TEXT_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_VISION_MODEL: str = "meta-llama/llama-4-scout-17b-16e-instruct"
+    AI_REQUEST_TIMEOUT: float = 30.0
+    AI_MAX_IMAGE_SIZE_MB: int = 5
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

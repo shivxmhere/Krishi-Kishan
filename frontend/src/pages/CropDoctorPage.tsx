@@ -3,10 +3,14 @@ import {
   AlertCircle,
   ArrowLeft,
   Info,
+  RefreshCw,
   Sparkles,
   Stethoscope,
 } from 'lucide-react';
-import { CropAnalysisResult } from '@/components/crop-doctor/CropAnalysisResult';
+import {
+  CropAnalysisResult,
+  type CropDoctorDisplayResult,
+} from '@/components/crop-doctor/CropAnalysisResult';
 import { CropImageUploader } from '@/components/crop-doctor/CropImageUploader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -17,8 +21,8 @@ import {
   GROWTH_STAGE_OPTIONS,
   SYMPTOM_EXAMPLES,
   type CropOption,
-  type DemoAnalysisResult,
 } from '@/data/cropDoctorDemoData';
+import { analyzeCropWithAI } from '@/services/aiService';
 import type { RouteId } from '@/types/navigation';
 
 interface CropDoctorPageProps {
@@ -36,18 +40,18 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
   const [growthStage, setGrowthStage] = useState<string>('');
   const [location, setLocation] = useState<string>('');
   const [symptoms, setSymptoms] = useState<string>('');
+
   const [formError, setFormError] = useState<string | null>(null);
+  const [providerError, setProviderError] = useState<string | null>(null);
   const [isAnalysing, setIsAnalysing] = useState(false);
   const [analysisResult, setAnalysisResult] =
-    useState<DemoAnalysisResult | null>(null);
+    useState<CropDoctorDisplayResult | null>(null);
 
-  const timerRef = useRef<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
+      abortRef.current?.abort();
     };
   }, []);
 
@@ -56,11 +60,11 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
     setFormError(null);
   };
 
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
+  const runAiAnalysis = async () => {
+    if (isAnalysing) return;
 
     if (!crop) {
-      setFormError('Please select a crop before running the demonstration check.');
+      setFormError('Please select a crop before running analysis.');
       return;
     }
 
@@ -73,37 +77,76 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
     }
 
     setFormError(null);
+    setProviderError(null);
+    setAnalysisResult(null);
     setIsAnalysing(true);
 
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-    }
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
 
-    timerRef.current = window.setTimeout(() => {
-      const result = buildDemoCropAnalysis({
+    try {
+      const response = await analyzeCropWithAI(
+        {
+          crop,
+          growthStage,
+          location,
+          symptoms: trimmedSymptoms,
+          imageFile: selectedFile,
+        },
+        controller.signal
+      );
+
+      if (response.status === 'unavailable') {
+        setProviderError(
+          response.message ||
+            'AI service is currently unavailable. Please check backend configuration.'
+        );
+        return;
+      }
+
+      setAnalysisResult({ kind: 'ai', data: response });
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      setProviderError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to complete AI crop analysis.'
+      );
+    } finally {
+      setIsAnalysing(false);
+    }
+  };
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    void runAiAnalysis();
+  };
+
+  const handlePreviewDemoFallback = () => {
+    if (!crop) return;
+    setProviderError(null);
+    setAnalysisResult({
+      kind: 'demo',
+      data: buildDemoCropAnalysis({
         crop,
         growthStage,
         location,
         symptoms,
         imageFileName: selectedFile ? selectedFile.name : null,
-      });
-      setAnalysisResult(result);
-      setIsAnalysing(false);
-      timerRef.current = null;
-    }, 400);
+      }),
+    });
   };
 
   const handleReset = () => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
+    abortRef.current?.abort();
     setSelectedFile(null);
     setCrop('');
     setGrowthStage('');
     setLocation('');
     setSymptoms('');
     setFormError(null);
+    setProviderError(null);
     setIsAnalysing(false);
     setAnalysisResult(null);
   };
@@ -122,36 +165,37 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Farmer Dashboard</span>
         </Button>
-        <Badge tone="warning">Local Demo Mode</Badge>
+
+        {analysisResult?.kind === 'demo' ? (
+          <Badge tone="warning">Demo Preview</Badge>
+        ) : (
+          <Badge tone="success">Backend AI Vision &amp; Symptoms</Badge>
+        )}
       </div>
 
-      {/* A. Page Introduction */}
+      {/* Page Introduction */}
       <Card className="bg-gradient-to-br from-surface to-agri-50/40">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-forest-800 text-white">
-                <Stethoscope className="h-4 w-4" />
-              </div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-ink-primary">
-                AI Crop Doctor
-              </h2>
+        <div className="space-y-1.5 max-w-2xl">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-forest-800 text-white">
+              <Stethoscope className="h-4 w-4" />
             </div>
-            <p className="text-sm text-ink-secondary leading-relaxed">
-              Upload a clear photograph of an affected leaf or plant and describe what
-              you see in the field. You can also describe symptoms without a photo to
-              preview our structured advisory layout.
-            </p>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-ink-primary">
+              AI Crop Doctor
+            </h2>
           </div>
+          <p className="text-sm text-ink-secondary leading-relaxed">
+            Upload a clear photograph of an affected leaf or plant and describe what you
+            see in the field. Your submission is analysed securely by the backend AI
+            service.
+          </p>
         </div>
       </Card>
 
       {/* Main Responsive Two-Column Workspace */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        {/* Left Column: Upload + Crop Information Form */}
         <form onSubmit={handleSubmit} noValidate className="lg:col-span-7 space-y-5">
           <Card className="space-y-6">
-            {/* B. Crop Image Upload */}
             <CropImageUploader
               selectedFile={selectedFile}
               onFileSelect={(file) => {
@@ -162,7 +206,6 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
 
             <hr className="border-border-subtle" />
 
-            {/* C. Crop Information */}
             <div className="space-y-4">
               <h3 className="font-display text-base font-semibold text-ink-primary">
                 Crop &amp; Symptom Details
@@ -299,10 +342,16 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
                 className="flex-1 sm:flex-none"
               >
                 <Sparkles className="h-4 w-4" />
-                <span>{isAnalysing ? 'Preparing Demo Check...' : 'Analyse Crop'}</span>
+                <span>{isAnalysing ? 'Analysing Crop...' : 'Analyse Crop'}</span>
               </Button>
 
-              {(selectedFile || crop || growthStage || location || symptoms || analysisResult) && (
+              {(selectedFile ||
+                crop ||
+                growthStage ||
+                location ||
+                symptoms ||
+                analysisResult ||
+                providerError) && (
                 <Button
                   type="button"
                   variant="outline"
@@ -317,41 +366,78 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
           </Card>
         </form>
 
-        {/* Right Column: Demonstration Result or Guidance */}
+        {/* Right Column: AI Result, Provider Unavailable, or Guidance */}
         <div className="lg:col-span-5">
-          {analysisResult ? (
+          {providerError ? (
+            <Card className="border-amber-300 bg-amber-50/70 space-y-4">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="h-5 w-5 mt-0.5 shrink-0 text-amber-700" />
+                <div className="space-y-1">
+                  <p className="font-display text-sm font-semibold text-amber-950">
+                    AI Analysis Unavailable
+                  </p>
+                  <p className="text-xs text-amber-900 leading-relaxed">
+                    {providerError}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void runAiAnalysis()}
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>Retry AI Analysis</span>
+                </Button>
+
+                {crop && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={handlePreviewDemoFallback}
+                  >
+                    <span>Preview Local Demo Response</span>
+                  </Button>
+                )}
+              </div>
+            </Card>
+          ) : analysisResult ? (
             <CropAnalysisResult result={analysisResult} onReset={handleReset} />
           ) : (
             <Card className="space-y-4 bg-surface-muted/40">
               <div className="flex items-center gap-2 text-forest-900">
                 <Info className="h-4 w-4 text-agri-600 shrink-0" />
                 <h3 className="font-display text-base font-semibold">
-                  How This Demonstration Works
+                  How AI Crop Doctor Works
                 </h3>
               </div>
 
               <p className="text-sm text-ink-secondary leading-relaxed">
-                Select your crop and either attach a photo or describe the visible
-                symptoms, then click <strong className="text-ink-primary">Analyse Crop</strong>.
+                Select your crop and attach a leaf photo or describe symptoms, then
+                click <strong className="text-ink-primary">Analyse Crop</strong>.
               </p>
 
               <ul className="space-y-2.5 text-xs text-ink-secondary">
                 <li className="rounded-xl bg-surface p-3 border border-border-subtle">
                   <span className="font-semibold text-ink-primary block">
-                    1. Local-Only Photo Preview
+                    1. Secure Backend Processing
                   </span>
                   <span className="mt-0.5 block">
-                    Uploaded photos stay inside your browser and are never sent to an
-                    external server.
+                    Photos are validated on the FastAPI backend and processed without
+                    storing images permanently or exposing API keys.
                   </span>
                 </li>
                 <li className="rounded-xl bg-surface p-3 border border-border-subtle">
                   <span className="font-semibold text-ink-primary block">
-                    2. Clearly Labelled Demo Output
+                    2. Advisory With Honest Uncertainty
                   </span>
                   <span className="mt-0.5 block">
-                    Findings are deterministic sample responses labelled{' '}
-                    <strong>DEMO RESULT — NOT AN AI DIAGNOSIS</strong>.
+                    Observations are separated from possible causes without prescribing
+                    unverified chemical dosages.
                   </span>
                 </li>
                 <li className="rounded-xl bg-surface p-3 border border-border-subtle">
@@ -359,8 +445,8 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
                     3. Expert Confirmation First
                   </span>
                   <span className="mt-0.5 block">
-                    Always confirm field treatments with a local Krishi Vigyan Kendra
-                    (KVK) or agricultural officer.
+                    Confirm field treatments with a local Krishi Vigyan Kendra (KVK) or
+                    agricultural officer.
                   </span>
                 </li>
               </ul>

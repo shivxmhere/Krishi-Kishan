@@ -22,12 +22,12 @@ export const ROUTE_META: Record<RouteId, RouteMeta> = {
   'crop-doctor': {
     id: 'crop-doctor',
     title: 'AI Crop Doctor',
-    subtitle: 'Upload crop photos and describe symptoms (Demo Mode)',
+    subtitle: 'Backend AI crop photo & symptom analysis',
   },
   'krishi-ai': {
     id: 'krishi-ai',
     title: 'Krishi AI Assistant',
-    subtitle: 'Ask farming questions with structured local guidance (Demo Mode)',
+    subtitle: 'Backend AI agricultural guidance assistant',
   },
   weather: {
     id: 'weather',

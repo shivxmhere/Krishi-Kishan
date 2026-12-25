@@ -5,8 +5,9 @@ import type { AssistantReply } from '@/data/krishiAiDemoData';
 export interface ChatMessage {
   id: string;
   sender: 'farmer' | 'assistant';
+  sourceKind?: 'ai' | 'demo';
   text?: string;
-  reply?: AssistantReply;
+  reply?: AssistantReply & { followUpQuestion?: string | null };
   timestamp: string;
 }
 
@@ -39,6 +40,8 @@ export function AssistantMessageCard({ message }: AssistantMessageCardProps) {
   const reply = message.reply;
   if (!reply) return null;
 
+  const isDemo = message.sourceKind === 'demo';
+
   return (
     <div className="flex justify-start gap-2.5 animate-fade-up">
       <div
@@ -51,8 +54,12 @@ export function AssistantMessageCard({ message }: AssistantMessageCardProps) {
       <div className="max-w-[90%] sm:max-w-[82%] rounded-2xl rounded-tl-sm border border-border-subtle bg-surface p-4 shadow-[0_1px_3px_rgba(20,83,45,0.05)] space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="warning">Demo Response — Local Guide</Badge>
-            <Badge tone="success">{reply.topicLabel}</Badge>
+            {isDemo ? (
+              <Badge tone="warning">Demo Response — Local Guide</Badge>
+            ) : (
+              <Badge tone="success">AI Assistant Response</Badge>
+            )}
+            <Badge tone="neutral">{reply.topicLabel}</Badge>
           </div>
           <span className="text-[11px] text-ink-muted">{message.timestamp}</span>
         </div>
@@ -97,6 +104,12 @@ export function AssistantMessageCard({ message }: AssistantMessageCardProps) {
               ))}
             </ul>
           </div>
+        )}
+
+        {reply.followUpQuestion && (
+          <p className="text-xs font-medium text-forest-900 bg-agri-50/70 rounded-xl px-3 py-2 border border-agri-500/20">
+            Follow-up: {reply.followUpQuestion}
+          </p>
         )}
 
         <p className="text-[11px] text-ink-muted leading-relaxed border-t border-border-subtle pt-2">

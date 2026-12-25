@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Bot,
   MessageSquarePlus,
+  RefreshCw,
   RotateCcw,
   Send,
   Sparkles,
@@ -19,6 +20,10 @@ import {
   generateDemoAssistantReply,
   SUGGESTED_QUESTIONS,
 } from '@/data/krishiAiDemoData';
+import {
+  sendKrishiChat,
+  type AIChatHistoryItem,
+} from '@/services/aiService';
 import type { RouteId } from '@/types/navigation';
 
 interface KrishiAiPageProps {
@@ -38,82 +43,139 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
   const [draft, setDraft] = useState('');
   const [isResponding, setIsResponding] = useState(false);
   const [inputError, setInputError] = useState<string | null>(null);
+  const [providerError, setProviderError] = useState<{
+    message: string;
+    lastQuestion: string;
+  } | null>(null);
 
-  const timerRef = useRef<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
+      abortRef.current?.abort();
     };
   }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isResponding]);
+  }, [messages, isResponding, providerError]);
 
-  const submitQuestion = (rawText: string) => {
+  const buildHistory = (msgs: ChatMessage[]): AIChatHistoryItem[] => {
+    return msgs.slice(-10).map((m) => ({
+      role: m.sender === 'farmer' ? 'user' : 'assistant',
+      content:
+        m.sender === 'farmer'
+          ? (m.text ?? '')
+          : (m.reply?.directAnswer ?? ''),
+    }));
+  };
+
+  const submitQuestion = async (rawText: string, appendFarmerMsg = true) => {
     if (isResponding) return;
 
     const trimmed = rawText.trim();
-    if (!trimmed) {
-      setInputError('Please type a farming question before sending.');
+    if (trimmed.length < 2) {
+      setInputError('Please enter at least 2 characters before sending.');
       return;
     }
 
     setInputError(null);
-    setDraft('');
+    setProviderError(null);
+    if (appendFarmerMsg) setDraft('');
 
-    const farmerMessage: ChatMessage = {
-      id: `farmer-${Date.now()}`,
-      sender: 'farmer',
-      text: trimmed,
-      timestamp: formatTime(),
-    };
+    const historySnapshot = buildHistory(messages);
 
-    setMessages((prev) => [...prev, farmerMessage]);
-    setIsResponding(true);
-
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
+    if (appendFarmerMsg) {
+      const farmerMessage: ChatMessage = {
+        id: `farmer-${Date.now()}`,
+        sender: 'farmer',
+        text: trimmed,
+        timestamp: formatTime(),
+      };
+      setMessages((prev) => [...prev, farmerMessage]);
     }
 
-    timerRef.current = window.setTimeout(() => {
-      const reply = generateDemoAssistantReply(trimmed);
+    setIsResponding(true);
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const res = await sendKrishiChat(trimmed, historySnapshot, controller.signal);
+      if (res.status === 'unavailable' || !res.direct_answer) {
+        setProviderError({
+          message:
+            res.message ||
+            'AI provider is currently unavailable. Check backend GROQ_API_KEY configuration.',
+          lastQuestion: trimmed,
+        });
+        return;
+      }
+
       const assistantMessage: ChatMessage = {
         id: `assistant-${Date.now()}`,
         sender: 'assistant',
-        reply,
+        sourceKind: 'ai',
+        reply: {
+          topicLabel: res.topic_label || 'Agricultural Guidance',
+          directAnswer: res.direct_answer,
+          practicalSteps: res.practical_steps,
+          precautions: res.precautions,
+          followUpQuestion: res.follow_up_question,
+          kvkReminder:
+            res.kvk_reminder ||
+            'Verify location-specific practices with your local Krishi Vigyan Kendra (KVK).',
+        },
         timestamp: formatTime(),
       };
       setMessages((prev) => [...prev, assistantMessage]);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      setProviderError({
+        message:
+          err instanceof Error
+            ? err.message
+            : 'Unable to reach Krishi AI backend.',
+        lastQuestion: trimmed,
+      });
+    } finally {
       setIsResponding(false);
-      timerRef.current = null;
-    }, 450);
+    }
+  };
+
+  const handleUseDemoForLastQuestion = () => {
+    if (!providerError) return;
+    const demoReply = generateDemoAssistantReply(providerError.lastQuestion);
+    const demoMessage: ChatMessage = {
+      id: `demo-${Date.now()}`,
+      sender: 'assistant',
+      sourceKind: 'demo',
+      reply: demoReply,
+      timestamp: formatTime(),
+    };
+    setProviderError(null);
+    setMessages((prev) => [...prev, demoMessage]);
   };
 
   const handleFormSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    submitQuestion(draft);
+    void submitQuestion(draft, true);
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
-      submitQuestion(draft);
+      void submitQuestion(draft, true);
     }
   };
 
   const handleResetConversation = () => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
+    abortRef.current?.abort();
     setMessages([]);
     setDraft('');
     setInputError(null);
+    setProviderError(null);
     setIsResponding(false);
   };
 
@@ -133,7 +195,7 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
         </Button>
 
         <div className="flex items-center gap-2">
-          <Badge tone="warning">DEMO MODE</Badge>
+          <Badge tone="success">Backend AI Assistant</Badge>
           {messages.length > 0 && (
             <Button
               type="button"
@@ -150,28 +212,25 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
 
       {/* Introduction Card */}
       <Card className="bg-gradient-to-br from-surface to-agri-50/40">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-forest-800 text-white">
-                <Bot className="h-4 w-4" />
-              </div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-ink-primary">
-                Krishi AI Assistant
-              </h2>
+        <div className="space-y-1.5 max-w-2xl">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-forest-800 text-white">
+              <Bot className="h-4 w-4" />
             </div>
-            <p className="text-sm text-ink-secondary leading-relaxed">
-              Ask practical questions about crop care, soil preparation, irrigation,
-              disease precautions, and post-harvest storage. Responses in this step are
-              locally generated demonstration guides.
-            </p>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-ink-primary">
+              Krishi AI Assistant
+            </h2>
           </div>
+          <p className="text-sm text-ink-secondary leading-relaxed">
+            Ask practical questions about crop care, soil preparation, irrigation,
+            disease precautions, and post-harvest storage. Powered by the backend AI
+            service.
+          </p>
         </div>
       </Card>
 
       {/* Conversational Workspace */}
       <Card className="p-0 overflow-hidden flex flex-col">
-        {/* Conversation Area */}
         <div
           role="log"
           aria-live="polite"
@@ -203,7 +262,7 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
                       key={question}
                       type="button"
                       disabled={isResponding}
-                      onClick={() => submitQuestion(question)}
+                      onClick={() => void submitQuestion(question, true)}
                       className="rounded-xl border border-border-subtle bg-surface px-3 py-2 text-xs font-medium text-ink-primary hover:border-agri-500/60 hover:bg-agri-50 hover:text-forest-900 transition-colors cursor-pointer disabled:opacity-50"
                     >
                       {question}
@@ -224,7 +283,47 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
                     <Sparkles className="h-4 w-4 animate-pulse" />
                   </div>
                   <div className="rounded-2xl border border-border-subtle bg-surface px-4 py-2.5">
-                    Preparing local demonstration response...
+                    Generating response from backend AI...
+                  </div>
+                </div>
+              )}
+
+              {providerError && !isResponding && (
+                <div
+                  role="alert"
+                  className="rounded-2xl border border-amber-300 bg-amber-50/80 p-4 space-y-3"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-amber-700" />
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-amber-950">
+                        AI Provider Unavailable
+                      </p>
+                      <p className="text-xs text-amber-900 leading-relaxed">
+                        {providerError.message}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        void submitQuestion(providerError.lastQuestion, false)
+                      }
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      <span>Retry</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleUseDemoForLastQuestion}
+                    >
+                      <span>Use Local Demo Preview</span>
+                    </Button>
                   </div>
                 </div>
               )}
@@ -234,7 +333,7 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
           )}
         </div>
 
-        {/* Quick Suggestions Strip when chat is active */}
+        {/* Quick Suggestions Strip */}
         {messages.length > 0 && (
           <div className="border-t border-border-subtle bg-surface px-4 py-2.5 flex items-center gap-2 overflow-x-auto">
             <span className="text-[11px] font-medium text-ink-muted shrink-0">
@@ -245,7 +344,7 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
                 key={question}
                 type="button"
                 disabled={isResponding}
-                onClick={() => submitQuestion(question)}
+                onClick={() => void submitQuestion(question, true)}
                 className="shrink-0 rounded-lg border border-border-subtle bg-surface-muted/70 px-2.5 py-1 text-[11px] text-ink-secondary hover:border-agri-500/50 hover:bg-agri-50 hover:text-forest-900 transition-colors cursor-pointer disabled:opacity-50"
               >
                 {question}
@@ -304,7 +403,9 @@ export function KrishiAiPage({ onNavigate }: KrishiAiPageProps) {
           </div>
 
           <div className="flex items-center justify-between text-[11px] text-ink-muted">
-            <span>Local demonstration responses — not a live LLM.</span>
+            <span>
+              Conversations are not stored permanently; responses route through FastAPI.
+            </span>
             <span>{draft.length}/600</span>
           </div>
         </form>

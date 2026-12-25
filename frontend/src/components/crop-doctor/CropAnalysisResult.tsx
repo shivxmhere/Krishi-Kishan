@@ -4,15 +4,21 @@ import {
   ClipboardCheck,
   RotateCcw,
   ShieldAlert,
+  Sparkles,
   Stethoscope,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import type { DemoAnalysisResult } from '@/data/cropDoctorDemoData';
+import type { CropAnalysisApiResponse } from '@/services/aiService';
+
+export type CropDoctorDisplayResult =
+  | { kind: 'ai'; data: CropAnalysisApiResponse }
+  | { kind: 'demo'; data: DemoAnalysisResult };
 
 interface CropAnalysisResultProps {
-  result: DemoAnalysisResult;
+  result: CropDoctorDisplayResult;
   onReset: () => void;
 }
 
@@ -20,100 +26,85 @@ export function CropAnalysisResult({
   result,
   onReset,
 }: CropAnalysisResultProps) {
-  return (
-    <Card className="space-y-5 border-amber-300/80 animate-fade-up">
-      {/* Prominent Non-AI Demonstration Banner */}
-      <div
-        role="status"
-        className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-amber-950"
-      >
-        <AlertTriangle className="h-5 w-5 mt-0.5 shrink-0 text-amber-700" />
-        <div className="space-y-1">
-          <p className="font-display text-xs font-bold tracking-wide uppercase">
-            {result.bannerLabel}
+  if (result.kind === 'demo') {
+    const demo = result.data;
+    return (
+      <Card className="space-y-5 border-amber-300/80 animate-fade-up">
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-amber-950"
+        >
+          <AlertTriangle className="h-5 w-5 mt-0.5 shrink-0 text-amber-700" />
+          <div className="space-y-1">
+            <p className="font-display text-xs font-bold tracking-wide uppercase">
+              {demo.bannerLabel}
+            </p>
+            <p className="text-xs text-amber-900 leading-relaxed">
+              This is a local demonstration preview. No real AI model analysed this
+              submission.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone="success">{demo.crop}</Badge>
+          <Badge tone="neutral">Stage: {demo.growthStage}</Badge>
+        </div>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
+            <Stethoscope className="h-4 w-4 text-agri-600" />
+            <h3>Sample Observation</h3>
+          </div>
+          <p className="text-sm text-ink-secondary leading-relaxed">
+            {demo.sampleObservation}
           </p>
-          <p className="text-xs text-amber-900 leading-relaxed">
-            This is a local demonstration preview using your form inputs. No real AI
-            model or image-inference engine analysed this submission.
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
+            <ShieldAlert className="h-4 w-4 text-amber-600" />
+            <h3>Possible Causes (Illustrative Only)</h3>
+          </div>
+          <ul className="space-y-1.5">
+            {demo.illustrativeCauses.map((cause) => (
+              <li
+                key={cause}
+                className="rounded-xl bg-surface-muted/70 px-3 py-2 text-xs text-ink-secondary border border-border-subtle/80"
+              >
+                {cause}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
+            <ClipboardCheck className="h-4 w-4 text-agri-600" />
+            <h3>General Preventive Suggestions</h3>
+          </div>
+          <ul className="space-y-1.5">
+            {demo.preventiveSuggestions.map((tip) => (
+              <li
+                key={tip}
+                className="flex items-start gap-2 text-xs text-ink-secondary leading-relaxed"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0 text-agri-600" />
+                <span>{tip}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-xl border border-agri-500/30 bg-agri-50/70 p-3.5">
+          <p className="text-xs font-semibold text-forest-900">
+            Recommended Next Step
+          </p>
+          <p className="mt-1 text-xs text-forest-900/90 leading-relaxed">
+            {demo.expertRecommendation}
           </p>
         </div>
-      </div>
 
-      {/* Submission Metadata */}
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone="success">{result.crop}</Badge>
-        <Badge tone="neutral">Stage: {result.growthStage}</Badge>
-        {result.location !== 'Not specified' && (
-          <Badge tone="neutral">{result.location}</Badge>
-        )}
-      </div>
-
-      {result.imageAttached && (
-        <p className="text-xs text-ink-muted rounded-lg bg-surface-muted px-3 py-2 border border-border-subtle">
-          Attached photo (<span className="font-medium text-ink-primary">{result.imageFileName}</span>)
-          is displayed for local preview only — not sent to any AI model.
-        </p>
-      )}
-
-      {/* Sample Observation */}
-      <div className="space-y-1.5">
-        <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
-          <Stethoscope className="h-4 w-4 text-agri-600" />
-          <h3>Sample Observation</h3>
-        </div>
-        <p className="text-sm text-ink-secondary leading-relaxed">
-          {result.sampleObservation}
-        </p>
-      </div>
-
-      {/* Possible Causes (Illustrative) */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
-          <ShieldAlert className="h-4 w-4 text-amber-600" />
-          <h3>Possible Causes (Illustrative Only)</h3>
-        </div>
-        <ul className="space-y-1.5">
-          {result.illustrativeCauses.map((cause) => (
-            <li
-              key={cause}
-              className="rounded-xl bg-surface-muted/70 px-3 py-2 text-xs text-ink-secondary border border-border-subtle/80"
-            >
-              {cause}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* General Preventive Suggestions */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
-          <ClipboardCheck className="h-4 w-4 text-agri-600" />
-          <h3>General Preventive Suggestions</h3>
-        </div>
-        <ul className="space-y-1.5">
-          {result.preventiveSuggestions.map((tip) => (
-            <li
-              key={tip}
-              className="flex items-start gap-2 text-xs text-ink-secondary leading-relaxed"
-            >
-              <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0 text-agri-600" />
-              <span>{tip}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Expert Consultation Recommendation */}
-      <div className="rounded-xl border border-agri-500/30 bg-agri-50/70 p-3.5">
-        <p className="text-xs font-semibold text-forest-900">
-          Recommended Next Step
-        </p>
-        <p className="mt-1 text-xs text-forest-900/90 leading-relaxed">
-          {result.expertRecommendation}
-        </p>
-      </div>
-
-      <div className="pt-1">
         <Button
           type="button"
           variant="outline"
@@ -124,7 +115,135 @@ export function CropAnalysisResult({
           <RotateCcw className="h-4 w-4" />
           <span>Start New Analysis</span>
         </Button>
+      </Card>
+    );
+  }
+
+  const ai = result.data;
+  return (
+    <Card className="space-y-5 border-agri-500/40 animate-fade-up">
+      <div
+        role="status"
+        className="flex items-start gap-3 rounded-xl border border-agri-500/30 bg-agri-50/80 p-3.5 text-forest-950"
+      >
+        <Sparkles className="h-5 w-5 mt-0.5 shrink-0 text-agri-600" />
+        <div className="space-y-1">
+          <p className="font-display text-xs font-bold tracking-wide uppercase">
+            AI ANALYSIS — ADVISORY ONLY (NOT A LAB DIAGNOSIS)
+          </p>
+          <p className="text-xs text-forest-900 leading-relaxed">
+            {ai.image_analysed
+              ? 'Generated by the backend AI vision model from your photo and field notes.'
+              : 'Generated by the backend AI model from your reported crop symptoms.'}
+          </p>
+        </div>
       </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone="success">{ai.crop_identification || ai.crop}</Badge>
+        <Badge tone="neutral">
+          {ai.image_analysed ? 'Photo + Text Analysed' : 'Text Symptoms Analysed'}
+        </Badge>
+      </div>
+
+      {ai.visible_observations && (
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
+            <Stethoscope className="h-4 w-4 text-agri-600" />
+            <h3>Visible Observations</h3>
+          </div>
+          <p className="text-sm text-ink-secondary leading-relaxed">
+            {ai.visible_observations}
+          </p>
+        </div>
+      )}
+
+      {ai.possible_causes.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
+            <ShieldAlert className="h-4 w-4 text-amber-600" />
+            <h3>Possible Causes</h3>
+          </div>
+          <ul className="space-y-1.5">
+            {ai.possible_causes.map((cause) => (
+              <li
+                key={cause}
+                className="rounded-xl bg-surface-muted/70 px-3 py-2 text-xs text-ink-secondary border border-border-subtle/80"
+              >
+                {cause}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {ai.confidence_note && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-xs text-amber-950">
+          <span className="font-semibold">Confidence &amp; Uncertainty: </span>
+          {ai.confidence_note}
+        </div>
+      )}
+
+      {ai.immediate_actions.length > 0 && (
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold text-ink-primary">
+            Recommended Immediate Actions
+          </h3>
+          <ul className="space-y-1.5">
+            {ai.immediate_actions.map((step) => (
+              <li
+                key={step}
+                className="flex items-start gap-2 text-xs text-ink-secondary leading-relaxed"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0 text-agri-600" />
+                <span>{step}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {ai.preventive_measures.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
+            <ClipboardCheck className="h-4 w-4 text-agri-600" />
+            <h3>Preventive Measures</h3>
+          </div>
+          <ul className="space-y-1.5">
+            {ai.preventive_measures.map((tip) => (
+              <li
+                key={tip}
+                className="flex items-start gap-2 text-xs text-ink-secondary leading-relaxed"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0 text-agri-600" />
+                <span>{tip}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {ai.kvk_consultation && (
+        <div className="rounded-xl border border-agri-500/30 bg-agri-50/70 p-3.5">
+          <p className="text-xs font-semibold text-forest-900">
+            When to Consult a KVK or Expert
+          </p>
+          <p className="mt-1 text-xs text-forest-900/90 leading-relaxed">
+            {ai.kvk_consultation}
+          </p>
+        </div>
+      )}
+
+      <Button
+        type="button"
+        variant="outline"
+        size="md"
+        onClick={onReset}
+        className="w-full"
+      >
+        <RotateCcw className="h-4 w-4" />
+        <span>Start New Analysis</span>
+      </Button>
     </Card>
   );
 }
