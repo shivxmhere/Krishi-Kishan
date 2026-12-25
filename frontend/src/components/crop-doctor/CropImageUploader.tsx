@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   AlertCircle,
+  Camera,
   ImagePlus,
   RefreshCw,
   Trash2,
@@ -25,7 +26,9 @@ export function CropImageUploader({
 }: CropImageUploaderProps) {
   const { t } = useLanguage();
   const inputId = useId();
+  const cameraInputId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -97,7 +100,7 @@ export function CropImageUploader({
           htmlFor={inputId}
           className="text-sm font-semibold text-ink-primary"
         >
-          {t('cropDoctor.photoLabel')} <span className="font-normal text-ink-muted">{t('common.optional')}</span>
+          {t('cropDoctor.photoLabel')}
         </label>
         <span className="text-xs text-ink-muted">
           {t('cropDoctor.photoLimits')}
@@ -113,11 +116,21 @@ export function CropImageUploader({
         className="sr-only"
       />
 
+      <input
+        id={cameraInputId}
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={handleInputChange}
+        className="sr-only"
+      />
+
       {!selectedFile || !previewUrl ? (
         <div
           role="button"
           tabIndex={0}
-          aria-label="Upload crop photograph. Press Enter or Space to browse files, or drag and drop an image here."
+          aria-label={t('cropDoctor.dropTitle')}
           onClick={() => fileInputRef.current?.click()}
           onKeyDown={handleDropzoneKeyDown}
           onDragOver={handleDragOver}
@@ -139,7 +152,7 @@ export function CropImageUploader({
           <p className="mt-1 text-xs text-ink-secondary max-w-sm">
             {t('cropDoctor.dropDesc')}
           </p>
-          <div className="mt-4">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
             <Button
               type="button"
               variant="outline"
@@ -152,6 +165,19 @@ export function CropImageUploader({
               <ImagePlus className="h-4 w-4" />
               <span>{t('cropDoctor.browseFiles')}</span>
             </Button>
+
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                cameraInputRef.current?.click();
+              }}
+            >
+              <Camera className="h-4 w-4" />
+              <span>{t('cropDoctor.takePhoto')}</span>
+            </Button>
           </div>
         </div>
       ) : (
@@ -159,8 +185,8 @@ export function CropImageUploader({
           <div className="relative overflow-hidden rounded-xl bg-surface-muted border border-border-subtle">
             <img
               src={previewUrl}
-              alt={`Preview of ${selectedFile.name}`}
-              className="h-56 w-full object-contain bg-stone-900/5"
+              alt={selectedFile.name}
+              className="h-60 w-full object-contain bg-stone-900/5"
             />
           </div>
 
@@ -170,7 +196,7 @@ export function CropImageUploader({
                 {selectedFile.name}
               </p>
               <p className="text-xs text-ink-muted">
-                {formatFileSize(selectedFile.size)} · Local preview only
+                {formatFileSize(selectedFile.size)}
               </p>
             </div>
 

@@ -39,12 +39,16 @@ export interface CropAnalysisApiResponse {
   source: 'groq_ai';
   reason: AIServiceReason | null;
   message: string | null;
-  crop: string;
+  crop: string | null;
   image_analysed: boolean;
   crop_identification: string | null;
+  affected_part: string | null;
+  what_is_this: string | null;
   visible_observations: string | null;
+  why_is_this_happening: string | null;
   possible_causes: string[];
   confidence_note: string | null;
+  how_can_it_get_better: string | null;
   immediate_actions: string[];
   preventive_measures: string[];
   kvk_consultation: string | null;
@@ -156,7 +160,7 @@ export async function sendKrishiChat(
 }
 
 export interface CropAnalysisRequestParams {
-  crop: string;
+  crop?: string;
   growthStage?: string;
   location?: string;
   symptoms?: string;
@@ -169,7 +173,9 @@ export async function analyzeCropWithAI(
   signal?: AbortSignal
 ): Promise<CropAnalysisApiResponse> {
   const formData = new FormData();
-  formData.append('crop', params.crop);
+  if (params.crop?.trim()) {
+    formData.append('crop', params.crop.trim());
+  }
   formData.append('language', params.language ?? 'en');
   if (params.growthStage?.trim()) {
     formData.append('growth_stage', params.growthStage.trim());

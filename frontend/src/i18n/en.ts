@@ -227,6 +227,18 @@ export const en = {
   'cropDoctor.immediateActions': 'Recommended Immediate Actions',
   'cropDoctor.preventiveMeasures': 'Preventive Measures',
   'cropDoctor.kvkConsult': 'When to Consult a KVK or Expert',
+  'cropDoctor.introImageFirst': 'Upload or capture a clear photo of your crop or leaf, then tap Diagnose Crop. No long form is required.',
+  'cropDoctor.takePhoto': 'Take Photo',
+  'cropDoctor.anythingElseLabel': 'Anything else we should know?',
+  'cropDoctor.anythingElsePlaceholder': 'Optional: e.g., yellowing started after rain, or crop name if known...',
+  'cropDoctor.diagnoseBtn': 'Diagnose Crop',
+  'cropDoctor.diagnosingBtn': 'Diagnosing Crop...',
+  'cropDoctor.errPhotoOrText': 'Please upload or capture a crop photo, or write a short description (at least 8 characters).',
+  'cropDoctor.section1Title': '1. WHAT IS THIS?',
+  'cropDoctor.section2Title': '2. WHY IS THIS HAPPENING?',
+  'cropDoctor.section3Title': '3. HOW CAN IT GET BETTER?',
+  'cropDoctor.affectedPart': 'Affected Part',
+  'cropDoctor.newDiagnosis': 'Start New Diagnosis',
 
   // Krishi AI Assistant
   'aiChat.badge': 'Backend AI Assistant',

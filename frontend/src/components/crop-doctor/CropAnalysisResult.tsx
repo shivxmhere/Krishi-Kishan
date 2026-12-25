@@ -1,25 +1,19 @@
 import {
-  AlertTriangle,
   CheckCircle2,
   ClipboardCheck,
+  HelpCircle,
   RotateCcw,
   ShieldAlert,
-  Sparkles,
   Stethoscope,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useLanguage } from '@/i18n/LanguageContext';
-import type { DemoAnalysisResult } from '@/data/cropDoctorDemoData';
 import type { CropAnalysisApiResponse } from '@/services/aiService';
 
-export type CropDoctorDisplayResult =
-  | { kind: 'ai'; data: CropAnalysisApiResponse }
-  | { kind: 'demo'; data: DemoAnalysisResult };
-
 interface CropAnalysisResultProps {
-  result: CropDoctorDisplayResult;
+  result: CropAnalysisApiResponse;
   onReset: () => void;
 }
 
@@ -27,224 +21,150 @@ export function CropAnalysisResult({
   result,
   onReset,
 }: CropAnalysisResultProps) {
-  const { language, t } = useLanguage();
-  if (result.kind === 'demo') {
-    const demo = result.data;
-    return (
-      <Card className="space-y-5 border-amber-300/80 animate-fade-up">
-        <div
-          role="status"
-          className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-amber-950"
-        >
-          <AlertTriangle className="h-5 w-5 mt-0.5 shrink-0 text-amber-700" />
-          <div className="space-y-1">
-            <p className="font-display text-xs font-bold tracking-wide uppercase">
-              {demo.bannerLabel}
-            </p>
-            <p className="text-xs text-amber-900 leading-relaxed">
-              This is a local demonstration preview. No real AI model analysed this
-              submission.
-            </p>
-          </div>
-        </div>
+  const { t } = useLanguage();
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="success">{demo.crop}</Badge>
-          <Badge tone="neutral">Stage: {demo.growthStage}</Badge>
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
-            <Stethoscope className="h-4 w-4 text-agri-600" />
-            <h3>Sample Observation</h3>
-          </div>
-          <p className="text-sm text-ink-secondary leading-relaxed">
-            {demo.sampleObservation}
-          </p>
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
-            <ShieldAlert className="h-4 w-4 text-amber-600" />
-            <h3>Possible Causes (Illustrative Only)</h3>
-          </div>
-          <ul className="space-y-1.5">
-            {demo.illustrativeCauses.map((cause) => (
-              <li
-                key={cause}
-                className="rounded-xl bg-surface-muted/70 px-3 py-2 text-xs text-ink-secondary border border-border-subtle/80"
-              >
-                {cause}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
-            <ClipboardCheck className="h-4 w-4 text-agri-600" />
-            <h3>General Preventive Suggestions</h3>
-          </div>
-          <ul className="space-y-1.5">
-            {demo.preventiveSuggestions.map((tip) => (
-              <li
-                key={tip}
-                className="flex items-start gap-2 text-xs text-ink-secondary leading-relaxed"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0 text-agri-600" />
-                <span>{tip}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="rounded-xl border border-agri-500/30 bg-agri-50/70 p-3.5">
-          <p className="text-xs font-semibold text-forest-900">
-            Recommended Next Step
-          </p>
-          <p className="mt-1 text-xs text-forest-900/90 leading-relaxed">
-            {demo.expertRecommendation}
-          </p>
-        </div>
-
-        <Button
-          type="button"
-          variant="outline"
-          size="md"
-          onClick={onReset}
-          className="w-full"
-        >
-          <RotateCcw className="h-4 w-4" />
-          <span>{t('cropDoctor.startNew')}</span>
-        </Button>
-      </Card>
-    );
-  }
-
-  const ai = result.data;
   return (
     <Card className="space-y-5 border-agri-500/40 animate-fade-up">
-      <div
-        role="status"
-        className="flex items-start gap-3 rounded-xl border border-agri-500/30 bg-agri-50/80 p-3.5 text-forest-950"
-      >
-        <Sparkles className="h-5 w-5 mt-0.5 shrink-0 text-agri-600" />
-        <div className="space-y-1">
-          <p className="font-display text-xs font-bold tracking-wide uppercase">
-            {t('cropDoctor.aiBanner')}
-          </p>
-          <p className="text-xs text-forest-900 leading-relaxed">
-            {ai.image_analysed
-              ? language === 'hi'
-                ? 'आपकी फोटो और खेत के विवरण से बैकएंड AI विज़न मॉडल द्वारा तैयार।'
-                : 'Generated by the backend AI vision model from your photo and field notes.'
-              : language === 'hi'
-                ? 'आपके द्वारा बताए गए लक्षणों से बैकएंड AI मॉडल द्वारा तैयार।'
-                : 'Generated by the backend AI model from your reported crop symptoms.'}
-          </p>
+      {/* Header Tags */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle pb-3">
+        {result.crop_identification && (
+          <Badge tone="success">{result.crop_identification}</Badge>
+        )}
+        {result.affected_part && (
+          <Badge tone="neutral">
+            {t('cropDoctor.affectedPart')}: {result.affected_part}
+          </Badge>
+        )}
+      </div>
+
+      {/* 1. WHAT IS THIS? */}
+      <section className="space-y-2 rounded-xl border border-border-subtle bg-surface-muted/40 p-4">
+        <div className="flex items-center gap-2 text-forest-950">
+          <Stethoscope className="h-4 w-4 text-agri-600 shrink-0" />
+          <h3 className="font-display text-sm font-bold tracking-wide">
+            {t('cropDoctor.section1Title')}
+          </h3>
         </div>
-      </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone="success">{ai.crop_identification || ai.crop}</Badge>
-        <Badge tone="neutral">
-          {ai.image_analysed
-            ? language === 'hi'
-              ? 'फोटो + लक्षण विश्लेषित'
-              : 'Photo + Text Analysed'
-            : language === 'hi'
-              ? 'लक्षण विश्लेषित'
-              : 'Text Symptoms Analysed'}
-        </Badge>
-      </div>
+        {(result.what_is_this || result.visible_observations) && (
+          <p className="text-sm text-ink-primary leading-relaxed">
+            {result.what_is_this || result.visible_observations}
+          </p>
+        )}
 
-      {ai.visible_observations && (
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
-            <Stethoscope className="h-4 w-4 text-agri-600" />
-            <h3>{t('cropDoctor.visibleObs')}</h3>
+        {result.what_is_this &&
+          result.visible_observations &&
+          result.visible_observations !== result.what_is_this && (
+            <p className="text-xs text-ink-secondary leading-relaxed">
+              <strong className="text-ink-primary">
+                {t('cropDoctor.visibleObs')}:{' '}
+              </strong>
+              {result.visible_observations}
+            </p>
+          )}
+
+        {result.confidence_note && (
+          <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-2.5 text-xs text-amber-950">
+            <span className="font-semibold">{t('cropDoctor.confidenceNote')} </span>
+            {result.confidence_note}
           </div>
+        )}
+      </section>
+
+      {/* 2. WHY IS THIS HAPPENING? */}
+      <section className="space-y-2.5 rounded-xl border border-border-subtle bg-surface-muted/40 p-4">
+        <div className="flex items-center gap-2 text-forest-950">
+          <HelpCircle className="h-4 w-4 text-amber-600 shrink-0" />
+          <h3 className="font-display text-sm font-bold tracking-wide">
+            {t('cropDoctor.section2Title')}
+          </h3>
+        </div>
+
+        {result.why_is_this_happening && (
           <p className="text-sm text-ink-secondary leading-relaxed">
-            {ai.visible_observations}
+            {result.why_is_this_happening}
           </p>
-        </div>
-      )}
+        )}
 
-      {ai.possible_causes.length > 0 && (
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
-            <ShieldAlert className="h-4 w-4 text-amber-600" />
-            <h3>{t('cropDoctor.possibleCauses')}</h3>
-          </div>
+        {result.possible_causes.length > 0 && (
           <ul className="space-y-1.5">
-            {ai.possible_causes.map((cause) => (
+            {result.possible_causes.map((cause) => (
               <li
                 key={cause}
-                className="rounded-xl bg-surface-muted/70 px-3 py-2 text-xs text-ink-secondary border border-border-subtle/80"
+                className="flex items-start gap-2 rounded-lg bg-surface px-3 py-2 text-xs text-ink-secondary border border-border-subtle/80"
               >
-                {cause}
+                <ShieldAlert className="h-3.5 w-3.5 mt-0.5 shrink-0 text-amber-600" />
+                <span>{cause}</span>
               </li>
             ))}
           </ul>
-        </div>
-      )}
+        )}
+      </section>
 
-      {ai.confidence_note && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-xs text-amber-950">
-          <span className="font-semibold">{t('cropDoctor.confidenceNote')} </span>
-          {ai.confidence_note}
-        </div>
-      )}
-
-      {ai.immediate_actions.length > 0 && (
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-ink-primary">
-            {t('cropDoctor.immediateActions')}
+      {/* 3. HOW CAN IT GET BETTER? */}
+      <section className="space-y-3 rounded-xl border border-agri-500/30 bg-agri-50/50 p-4">
+        <div className="flex items-center gap-2 text-forest-950">
+          <ClipboardCheck className="h-4 w-4 text-agri-600 shrink-0" />
+          <h3 className="font-display text-sm font-bold tracking-wide">
+            {t('cropDoctor.section3Title')}
           </h3>
-          <ul className="space-y-1.5">
-            {ai.immediate_actions.map((step) => (
-              <li
-                key={step}
-                className="flex items-start gap-2 text-xs text-ink-secondary leading-relaxed"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0 text-agri-600" />
-                <span>{step}</span>
-              </li>
-            ))}
-          </ul>
         </div>
-      )}
 
-      {ai.preventive_measures.length > 0 && (
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
-            <ClipboardCheck className="h-4 w-4 text-agri-600" />
-            <h3>{t('cropDoctor.preventiveMeasures')}</h3>
+        {result.how_can_it_get_better && (
+          <p className="text-sm text-ink-primary leading-relaxed">
+            {result.how_can_it_get_better}
+          </p>
+        )}
+
+        {result.immediate_actions.length > 0 && (
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold text-forest-900">
+              {t('cropDoctor.immediateActions')}
+            </p>
+            <ul className="space-y-1.5">
+              {result.immediate_actions.map((step) => (
+                <li
+                  key={step}
+                  className="flex items-start gap-2 text-xs text-ink-secondary leading-relaxed"
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0 text-agri-600" />
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="space-y-1.5">
-            {ai.preventive_measures.map((tip) => (
-              <li
-                key={tip}
-                className="flex items-start gap-2 text-xs text-ink-secondary leading-relaxed"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0 text-agri-600" />
-                <span>{tip}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        )}
 
-      {ai.kvk_consultation && (
-        <div className="rounded-xl border border-agri-500/30 bg-agri-50/70 p-3.5">
-          <p className="text-xs font-semibold text-forest-900">
-            {t('cropDoctor.kvkConsult')}
-          </p>
-          <p className="mt-1 text-xs text-forest-900/90 leading-relaxed">
-            {ai.kvk_consultation}
-          </p>
-        </div>
-      )}
+        {result.preventive_measures.length > 0 && (
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold text-forest-900">
+              {t('cropDoctor.preventiveMeasures')}
+            </p>
+            <ul className="space-y-1.5">
+              {result.preventive_measures.map((tip) => (
+                <li
+                  key={tip}
+                  className="flex items-start gap-2 text-xs text-ink-secondary leading-relaxed"
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0 text-agri-600" />
+                  <span>{tip}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {result.kvk_consultation && (
+          <div className="rounded-xl border border-agri-500/30 bg-surface p-3">
+            <p className="text-xs font-semibold text-forest-900">
+              {t('cropDoctor.kvkConsult')}
+            </p>
+            <p className="mt-1 text-xs text-ink-secondary leading-relaxed">
+              {result.kvk_consultation}
+            </p>
+          </div>
+        )}
+      </section>
 
       <Button
         type="button"
@@ -254,7 +174,7 @@ export function CropAnalysisResult({
         className="w-full"
       >
         <RotateCcw className="h-4 w-4" />
-        <span>{t('cropDoctor.startNew')}</span>
+        <span>{t('cropDoctor.newDiagnosis')}</span>
       </Button>
     </Card>
   );

@@ -229,6 +229,18 @@ export const hi: Record<TranslationKey, string> = {
   'cropDoctor.immediateActions': 'तुरंत करने योग्य उपाय',
   'cropDoctor.preventiveMeasures': 'रोकथाम के उपाय',
   'cropDoctor.kvkConsult': 'KVK या कृषि विशेषज्ञ से कब मिलें',
+  'cropDoctor.introImageFirst': 'अपनी फसल या पत्ते की साफ फोटो अपलोड करें या कैमरे से खींचें, फिर फसल की जांच करें दबाएं। लंबा फॉर्म भरना जरूरी नहीं है।',
+  'cropDoctor.takePhoto': 'कैमरा से फोटो लें',
+  'cropDoctor.anythingElseLabel': 'कुछ और जानकारी जोड़ना चाहें?',
+  'cropDoctor.anythingElsePlaceholder': 'वैकल्पिक: जैसे बारिश के बाद पीलापन शुरू हुआ, या फसल का नाम...',
+  'cropDoctor.diagnoseBtn': 'फसल की जांच करें',
+  'cropDoctor.diagnosingBtn': 'फसल की जांच हो रही है...',
+  'cropDoctor.errPhotoOrText': 'कृपया फसल की फोटो अपलोड करें या कम से कम 8 अक्षरों में समस्या लिखें।',
+  'cropDoctor.section1Title': '1. यह क्या है?',
+  'cropDoctor.section2Title': '2. यह क्यों हो रहा है?',
+  'cropDoctor.section3Title': '3. यह कैसे ठीक हो सकता है?',
+  'cropDoctor.affectedPart': 'प्रभावित भाग',
+  'cropDoctor.newDiagnosis': 'नई जांच शुरू करें',
 
   // Krishi AI Assistant
   'aiChat.badge': 'बैकएंड AI सहायक',

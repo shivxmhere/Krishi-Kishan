@@ -71,12 +71,16 @@ class CropAnalysisResponse(BaseModel):
     source: Literal["groq_ai"] = "groq_ai"
     reason: Optional[AIServiceReason] = None
     message: Optional[str] = None
-    crop: str
+    crop: Optional[str] = None
     image_analysed: bool = False
     crop_identification: Optional[str] = None
+    affected_part: Optional[str] = None
+    what_is_this: Optional[str] = None
     visible_observations: Optional[str] = None
+    why_is_this_happening: Optional[str] = None
     possible_causes: List[str] = Field(default_factory=list)
     confidence_note: Optional[str] = None
+    how_can_it_get_better: Optional[str] = None
     immediate_actions: List[str] = Field(default_factory=list)
     preventive_measures: List[str] = Field(default_factory=list)
     kvk_consultation: Optional[str] = None
