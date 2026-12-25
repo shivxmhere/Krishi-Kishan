@@ -1,14 +1,36 @@
 import { useState } from 'react';
-import { AppShell, type NavSection } from '@/components/layout/AppShell';
+import { AppShell } from '@/components/layout/AppShell';
 import { ArchitecturePage } from '@/pages/ArchitecturePage';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { ModulePlaceholderPage } from '@/pages/ModulePlaceholderPage';
+import type { RouteId } from '@/types/navigation';
 
 export function App() {
-  const [activeSection, setActiveSection] = useState<NavSection>('overview');
+  const [activeRoute, setActiveRoute] = useState<RouteId>('dashboard');
+
+  const renderPage = () => {
+    switch (activeRoute) {
+      case 'dashboard':
+        return <DashboardPage onNavigate={setActiveRoute} />;
+      case 'architecture':
+        return <ArchitecturePage />;
+      case 'crop-doctor':
+      case 'krishi-ai':
+      case 'weather':
+      case 'market':
+      case 'farmer-connect':
+        return (
+          <ModulePlaceholderPage
+            moduleId={activeRoute}
+            onNavigate={setActiveRoute}
+          />
+        );
+    }
+  };
 
   return (
-    <AppShell activeSection={activeSection} onSelectSection={setActiveSection}>
-      {activeSection === 'overview' ? <DashboardPage /> : <ArchitecturePage />}
+    <AppShell activeRoute={activeRoute} onNavigate={setActiveRoute}>
+      {renderPage()}
     </AppShell>
   );
 }
