@@ -15,6 +15,7 @@ import { CropImageUploader } from '@/components/crop-doctor/CropImageUploader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   buildDemoCropAnalysis,
   CROP_OPTIONS,
@@ -25,6 +26,7 @@ import {
 import { analyzeCropWithAI } from '@/services/aiService';
 import { useLanguage } from '@/i18n/LanguageContext';
 import type { RouteId } from '@/types/navigation';
+import { formatFarmerLocation } from '@/utils/farmerLocation';
 
 const SYMPTOM_EXAMPLES_HI = [
   'पत्तियों पर पीले धब्बे और किनारे सूख रहे हैं',
@@ -37,6 +39,7 @@ interface CropDoctorPageProps {
 }
 
 export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
+  const { farmer } = useAuth();
   const { language, t } = useLanguage();
   const cropId = useId();
   const stageId = useId();
@@ -46,7 +49,9 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [crop, setCrop] = useState<CropOption | ''>('');
   const [growthStage, setGrowthStage] = useState<string>('');
-  const [location, setLocation] = useState<string>('');
+  const [location, setLocation] = useState<string>(() =>
+    formatFarmerLocation(farmer)
+  );
   const [symptoms, setSymptoms] = useState<string>('');
 
   const [formError, setFormError] = useState<string | null>(null);
@@ -56,6 +61,15 @@ export function CropDoctorPage({ onNavigate }: CropDoctorPageProps) {
     useState<CropDoctorDisplayResult | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const saved = formatFarmerLocation(farmer);
+    if (saved && !location) {
+      setLocation(saved);
+    }
+    // Pre-fill once when farmer profile loads
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [farmer]);
 
   useEffect(() => {
     return () => {

@@ -17,6 +17,7 @@ import {
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   fetchMarketPrices,
   type MarketPricesResponse,
@@ -70,6 +71,7 @@ function isoToDdmmyyyy(isoDate: string): string {
 export function MarketIntelligencePage({
   onNavigate,
 }: MarketIntelligencePageProps) {
+  const { farmer } = useAuth();
   const { language, t } = useLanguage();
   const commodityId = useId();
   const stateId = useId();
@@ -80,7 +82,7 @@ export function MarketIntelligencePage({
   const stateListId = useId();
 
   const [commodity, setCommodity] = useState('');
-  const [stateFilter, setStateFilter] = useState('');
+  const [stateFilter, setStateFilter] = useState(() => farmer?.state ?? '');
   const [district, setDistrict] = useState('');
   const [market, setMarket] = useState('');
   const [isoDate, setIsoDate] = useState('');

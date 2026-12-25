@@ -62,9 +62,15 @@ export function ListingFormModal({
   const [qualityGrade, setQualityGrade] = useState(
     initialListing?.quality_grade ?? ''
   );
-  const [village, setVillage] = useState(initialListing?.village ?? '');
-  const [district, setDistrict] = useState(initialListing?.district ?? '');
-  const [stateName, setStateName] = useState(initialListing?.state ?? '');
+  const [village, setVillage] = useState(
+    initialListing?.village ?? (mode === 'create' ? (farmer?.village ?? '') : '')
+  );
+  const [district, setDistrict] = useState(
+    initialListing?.district ?? (mode === 'create' ? (farmer?.district ?? '') : '')
+  );
+  const [stateName, setStateName] = useState(
+    initialListing?.state ?? (mode === 'create' ? (farmer?.state ?? '') : '')
+  );
   const [availabilityDate, setAvailabilityDate] = useState(
     initialListing?.availability_date ?? new Date().toISOString().slice(0, 10)
   );

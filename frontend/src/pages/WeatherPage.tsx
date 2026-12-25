@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { WeatherIcon } from '@/components/weather/WeatherIcon';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   fetchWeatherForecast,
   formatHourLabel,
@@ -29,6 +30,7 @@ import {
   type WeatherForecastData,
 } from '@/services/weatherService';
 import type { RouteId } from '@/types/navigation';
+import { resolveFarmerGeoLocation } from '@/utils/farmerLocation';
 import { generateFarmingInsights } from '@/utils/farmingWeatherInsights';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { cn } from '@/utils/cn';
@@ -38,8 +40,10 @@ interface WeatherPageProps {
 }
 
 export function WeatherPage({ onNavigate }: WeatherPageProps) {
+  const { farmer } = useAuth();
   const { language, t } = useLanguage();
   const searchInputId = useId();
+  const autoLoadedFarmerRef = useRef<number | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<GeoLocationOption[]>([]);
@@ -67,6 +71,23 @@ export function WeatherPage({ onNavigate }: WeatherPageProps) {
       forecastAbortRef.current?.abort();
     };
   }, []);
+
+  useEffect(() => {
+    if (!farmer || selectedLocation || autoLoadedFarmerRef.current === farmer.id) {
+      return;
+    }
+    let cancelled = false;
+    void resolveFarmerGeoLocation(farmer).then((geo) => {
+      if (cancelled || !geo) return;
+      autoLoadedFarmerRef.current = farmer.id;
+      void loadForecastForLocation(geo);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // Auto-load saved profile location once when WeatherPage mounts or farmer logs in
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [farmer]);
 
   const loadForecastForLocation = async (location: GeoLocationOption) => {
     forecastAbortRef.current?.abort();
